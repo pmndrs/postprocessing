@@ -2,7 +2,6 @@ import {
 	BoxGeometry,
 	Camera,
 	CubeTexture,
-	CubeUVReflectionMapping,
 	Euler,
 	Group,
 	Matrix3,
@@ -171,7 +170,7 @@ export class Background extends Group implements Disposable {
 
 		}
 
-		if(scene.background instanceof CubeTexture || scene.background.mapping === CubeUVReflectionMapping) {
+		if(scene.background instanceof CubeTexture) {
 
 			skyBox.material.envMap = scene.background;
 			skyBox.material.uniforms.backgroundBlurriness.value = scene.backgroundBlurriness;
