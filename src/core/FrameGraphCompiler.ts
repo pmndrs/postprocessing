@@ -1,8 +1,10 @@
 import { topologicalSortGrouped } from "../utils/functions/sorting.js";
+import { createRenderTarget } from "../utils/functions/rendertarget.js";
 import { Disposable } from "./Disposable.js";
 import { FrameGraph } from "./FrameGraph.js";
 import { Output } from "./io/Output.js";
 import { RenderTargetResource } from "./io/RenderTargetResource.js";
+import { Resource } from "./io/Resource.js";
 import { TextureResource } from "./io/TextureResource.js";
 import { RenderTask } from "./RenderTask.js";
 import { Task } from "./Task.js";
@@ -292,14 +294,15 @@ export class FrameGraphCompiler implements Disposable {
 	 * - Verifies all consumed resources have producers.
 	 * - Detects missing resources, invalid dependency chains and cycles.
 	 *
+	 * @param renderPipeline - The pipeline to validate.
 	 * @throws If the validation fails.
 	 */
 
-	private validate(): void {
+	private validate(renderPipeline: RenderTask[][]): void {
 
 		const errors: Error[] = [];
 
-		for(const executionLevel of this.renderPipeline) {
+		for(const executionLevel of renderPipeline) {
 
 			for(const task of executionLevel) {
 
@@ -351,6 +354,102 @@ export class FrameGraphCompiler implements Disposable {
 	}
 
 	/**
+	 * Analyzes the given render pipeline and determines resource lifetimes.
+	 */
+
+	private analyzeLifetimes(renderPipeline: RenderTask[][]): RenderTargetResource[][] {
+
+		const writes: [Resource, number][] = [];
+		const reads: [Resource, number][] = [];
+		const inOut: [Resource, Resource][] = [];
+		const lifetimes = new Map<Resource, [number, number]>();
+
+		// TODO also process subtasks! (out & inOut)
+		for(let level = 0, levelCount = renderPipeline.length; level < levelCount; ++level) {
+
+			const tasks = renderPipeline[level];
+
+			for(const task of tasks) {
+
+				for(const buffer of task.out.buffers.values()) {
+
+					writes.push([buffer, level]);
+
+				}
+
+				if(this.texturesByTask.has(task)) {
+
+					for(const texture of this.texturesByTask.get(task)!) {
+
+						if(texture.renderTarget === null) {
+
+							reads.push([texture, level]);
+
+						}
+
+					}
+
+				}
+
+				for(const [name, connection] of task.inOut.connections) {
+
+					const buffer = task.out.buffers.get(name);
+
+					if(buffer !== undefined) {
+
+						writes.push([connection.resource, level]);
+						writes.push([buffer, level]);
+						inOut.push([connection.resource, buffer]);
+
+					}
+
+				}
+
+			}
+
+		}
+
+		const result: RenderTargetResource[][] = [];
+
+		// TODO group based on lifetimes, create structure that can be used by materializeRenderTargets.
+
+		return result;
+
+	}
+
+	/**
+	 * TODO
+	 *
+	 * @param
+	 */
+
+	private materializeRenderTargets(resources: RenderTargetResource[][]): void {
+
+		const texturesByTask = this.texturesByTask;
+		const outputColorSpace = this.frameGraph.renderer?.outputColorSpace;
+
+		for(const group of resources) {
+
+			const first = group[0];
+			const descriptor = first.descriptor;
+			const resolution = first.resolution;
+			const activeTextures: string[] = []; // must be all active textures from group
+
+			// TODO get RT from pool/existing RTs if we already have one that matches. needs to be tracked by descriptor.
+			const renderTarget = createRenderTarget(descriptor, activeTextures, outputColorSpace);
+			renderTarget.setSize(resolution.width, resolution.height);
+
+			for(const resource of group) {
+
+				//resource.setRenderTarget(renderTarget, resource.activeTextures);
+
+			}
+
+		}
+
+	}
+
+	/**
 	 * Updates the render pipeline.
 	 *
 	 * @throws If any task or resource connection is invalid.
@@ -359,17 +458,14 @@ export class FrameGraphCompiler implements Disposable {
 
 	update(): Task[][] {
 
-		this.renderPipeline = this.buildDependencyGraph();
-		this.validate();
+		const renderPipeline = this.buildRenderPipeline();
+		this.validate(renderPipeline);
+		this.renderPipeline = renderPipeline;
 
-		// TODO
-		// analyze lifetimes
-		// assign physical targets
+		this.analyzeLifetimes(renderPipeline);
+		//this.materializeRenderTargets();
 
-		this.updateResolution();
-		this.disposeOrphanedRenderTargetResources();
-
-		return this.renderPipeline;
+		return renderPipeline;
 
 	}
 
@@ -377,55 +473,19 @@ export class FrameGraphCompiler implements Disposable {
 	 * Updates the resolution of the active RenderTargetResources.
 	 */
 
-	updateResolution() {
+	invalidateBufferResolution() {
 
-	}
-
-	/**
-	 * Disposes orphaned resources.
-	 */
-
-	disposeOrphanedRenderTargetResources(): void {
-
-		const activeRenderTargetResources = new Set<RenderTargetResource>();
-
-		// Flatten active render target resources into one set.
-		for(const executionLevel of this.renderPipeline) {
-
-			for(const task of executionLevel) {
-
-				for(const resource of task.out.buffers.values()) {
-
-					activeRenderTargetResources.add(resource);
-
-				}
-
-			}
-
-		}
-
-		// Identify render targets that are no longer active and dispose them.
-		for(const resource of this.activeRenderTargetResources) {
-
-			if(!activeRenderTargetResources.has(resource)) {
-
-				resource.dispose();
-
-			}
-
-		}
-
-		this.activeRenderTargetResources = activeRenderTargetResources;
+		// TODO
 
 	}
 
 	dispose(): void {
 
-		for(const resource of this.activeRenderTargetResources) {
+		//for(const renderTarget of this.activeRenderTargets) {
 
-			resource.dispose();
+		//	renderTarget.dispose();
 
-		}
+		//}
 
 	}
 
