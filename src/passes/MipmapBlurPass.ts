@@ -258,13 +258,6 @@ export class MipmapBlurPass extends Pass<DownsamplingMaterial | UpsamplingMateri
 
 		}
 
-		if(this.in.defaultBuffer !== undefined) {
-
-			// Update the base sizes of the mipmaps.
-			this.onInputBufferResolutionChange(this.in.defaultBuffer);
-
-		}
-
 		this.onResolutionChange();
 
 	}
