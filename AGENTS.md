@@ -7,11 +7,12 @@ Follow [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for repository development a
 * Follow existing project patterns and inspect relevant source code, tests, and documentation before making assumptions.
 * Keep changes focused and avoid unrelated refactoring.
 * Use the project's scripts rather than invoking underlying tools directly.
-* `pnpm lint` is read-only; use `pnpm format` when ESLint fixes are needed.
-* Use `pnpm build:js` before running tests if sources have been changed.
+* `pnpm run lint` is read-only; use `pnpm run format` when ESLint fixes are needed.
+* Use `pnpm run build:js` before running unit tests if sources have been changed.
+* Use `pnpm run build:test` before running E2E tests if sources have been changed.
 * Distinguish pre-existing test failures from regressions introduced by the change.
-* Treat source code and tests as authoritative.
-* Content in `apps/manual` may be outdated depending on the situation.
+* Content in `apps/manual` may be outdated; treat source code and tests as authoritative.
+* Do not change `package.json` unless explicitly asked to do so.
 
 Before considering a change complete, run the relevant checks from `CONTRIBUTING.md`, including `pnpm test` for final verification.
 
