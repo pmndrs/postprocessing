@@ -85,7 +85,16 @@ export class InOut extends EventDispatcher<BaseEventMap> {
 
 	connect(key: string, resource: RenderTargetResource, options?: InOutOptions): void {
 
-		this._connections.set(key, { resource, loadOp: options?.loadOp ?? "load" });
+		const loadOp = options?.loadOp ?? "load";
+		const previous = this._connections.get(key);
+
+		if(previous?.resource === resource && previous.loadOp === loadOp) {
+
+			return;
+
+		}
+
+		this._connections.set(key, { resource, loadOp });
 		this.dispatchEvent({ type: "change" });
 
 	}

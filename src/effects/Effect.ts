@@ -116,6 +116,12 @@ export abstract class Effect extends Pass {
 
 	set fragmentShader(value: string | null) {
 
+		if(this._fragmentShader === value) {
+
+			return;
+
+		}
+
 		this._fragmentShader = value;
 		this.detectGDataUsage();
 		this.setChanged();
@@ -133,6 +139,12 @@ export abstract class Effect extends Pass {
 	}
 
 	set vertexShader(value: string | null) {
+
+		if(this._vertexShader === value) {
+
+			return;
+
+		}
 
 		this._vertexShader = value;
 		this.setChanged();
@@ -153,6 +165,12 @@ export abstract class Effect extends Pass {
 
 	set inputColorSpace(value: ColorSpace) {
 
+		if(this._inputColorSpace === value) {
+
+			return;
+
+		}
+
 		this._inputColorSpace = value;
 		this.setChanged();
 
@@ -171,6 +189,12 @@ export abstract class Effect extends Pass {
 	}
 
 	set outputColorSpace(value: ColorSpace) {
+
+		if(this._outputColorSpace === value) {
+
+			return;
+
+		}
 
 		this._outputColorSpace = value;
 		this.setChanged();

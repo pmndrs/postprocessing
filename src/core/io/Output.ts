@@ -194,14 +194,24 @@ export class Output extends EventDispatcher<OutputEventMap> {
 
 		const resource = (value instanceof RenderTargetResource) ? value : new RenderTargetResource(value);
 
-		if(resource.owner === null) {
+		if(resource.owner !== null && resource.owner !== this) {
+
+			throw new Error(`The given resource for the key "${key}" is already owned by another output`);
+
+		}
+
+		const previous = this.renderTargets.get(key);
+
+		if(previous !== resource) {
+
+			if(previous !== undefined) {
+
+				previous.owner = null;
+
+			}
 
 			resource.owner = this;
 			this.renderTargets.set(key, resource);
-
-		} else if(resource.owner !== this) {
-
-			throw new Error(`The given resource for the key "${key}" is already owned by another output`);
 
 		}
 

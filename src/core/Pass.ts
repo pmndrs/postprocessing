@@ -463,6 +463,13 @@ export abstract class Pass<TMaterial extends Material | null = null>
 
 	protected requireTextures(...textures: string[]): void {
 
+		if(this._requiredTextures.length === textures.length &&
+			this._requiredTextures.every((texture, i) => texture === textures[i])) {
+
+			return;
+
+		}
+
 		this._requiredTextures = Object.freeze(textures);
 		this.setChanged();
 

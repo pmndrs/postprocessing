@@ -123,8 +123,12 @@ export class RenderTargetResource extends Resource<Readonly<WebGLRenderTarget> |
 
 	set persistent(value: boolean) {
 
-		this._persistent = value;
-		this.setChanged();
+		if(this._persistent !== value) {
+
+			this._persistent = value;
+			this.setChanged();
+
+		}
 
 	}
 

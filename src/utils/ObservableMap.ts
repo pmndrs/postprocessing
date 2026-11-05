@@ -100,10 +100,15 @@ export class ObservableMap<K, V> extends EventDispatcher<ObservableMapEventMap<K
 
 	clear(): void {
 
+		if(this.data.size === 0) {
+
+			return;
+
+		}
+
 		this.dispatchEvent({ type: "clear" });
-		const result = this.data.clear();
+		this.data.clear();
 		this.dispatchEvent({ type: "change" });
-		return result;
 
 	}
 
@@ -168,10 +173,18 @@ export class ObservableMap<K, V> extends EventDispatcher<ObservableMapEventMap<K
 
 		if(this.data.has(key)) {
 
+			const currentValue = this.data.get(key) as V;
+
+			if(currentValue === value) {
+
+				return this;
+
+			}
+
 			this.dispatchEvent({
 				type: "delete",
 				key: key,
-				value: this.data.get(key) as V
+				value: currentValue
 			});
 
 		}
@@ -187,18 +200,22 @@ export class ObservableMap<K, V> extends EventDispatcher<ObservableMapEventMap<K
 
 		let changed = false;
 
-		for(const entry of entries) {
-
-			const key = entry[0];
+		for(const [key, value] of entries) {
 
 			if(this.data.has(key)) {
 
-				const value = this.data.get(key) as V;
-				this.dispatchEvent({ type: "delete", key, value });
+				const currentValue = this.data.get(key) as V;
+
+				if(currentValue === value) {
+
+					continue;
+
+				}
+
+				this.dispatchEvent({ type: "delete", key, value: currentValue });
 
 			}
 
-			const value = entry[1];
 			this.data.set(key, value);
 			this.dispatchEvent({ type: "add", key, value });
 			changed = true;

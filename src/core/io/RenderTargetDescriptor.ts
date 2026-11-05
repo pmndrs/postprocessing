@@ -171,6 +171,12 @@ export class RenderTargetDescriptor extends EventDispatcher<BaseEventMap> {
 
 	set samples(value: MSAASamples) {
 
+		if(this._options.samples === value) {
+
+			return;
+
+		}
+
 		this._options.samples = value;
 		this.setChanged();
 
@@ -183,6 +189,12 @@ export class RenderTargetDescriptor extends EventDispatcher<BaseEventMap> {
 	}
 
 	set depthTexture(value: DepthTexture | null) {
+
+		if(this._options.depthTexture === value) {
+
+			return;
+
+		}
 
 		this._options.depthTexture = value;
 		this.setChanged();

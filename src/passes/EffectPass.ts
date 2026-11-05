@@ -98,6 +98,13 @@ export class EffectPass extends Pass<EffectMaterial> {
 
 	set effects(value: Effect[]) {
 
+		if(this.effects.length === value.length &&
+			this.effects.every((effect, i) => effect === value[i])) {
+
+			return;
+
+		}
+
 		const distinctEffects = new Set(value);
 
 		if(distinctEffects.size < value.length) {
