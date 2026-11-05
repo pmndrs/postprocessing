@@ -262,7 +262,7 @@ export class BufferDebugPass extends Pass<BufferDebugMaterial> {
 
 		for(const entry of this.in.buffers) {
 
-			if(entry[0] === Input.BUFFER_DEFAULT || entry[1] === null || capturedTextures.has(entry[1].value!)) {
+			if(entry[0] === Input.BUFFER_DEFAULT || entry[1].value === null || capturedTextures.has(entry[1].value)) {
 
 				continue;
 
@@ -284,7 +284,7 @@ export class BufferDebugPass extends Pass<BufferDebugMaterial> {
 
 			view.name = entry[0];
 			this.views.push(view);
-			capturedTextures.add(entry[1].value!);
+			capturedTextures.add(entry[1].value);
 
 		}
 
