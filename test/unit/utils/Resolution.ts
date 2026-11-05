@@ -76,4 +76,44 @@ describe("Resolution", () => {
 
 	});
 
+	it("switches from scale to preferred dimensions without retaining the old scale", () => {
+
+		const resolution = new Resolution();
+		resolution.setBaseSize(128, 64);
+		resolution.scale = 0.5;
+		resolution.setPreferredSize(40, 20);
+
+		assert.equal(resolution.width, 40);
+		assert.equal(resolution.height, 20);
+
+	});
+
+	it("switches back to scale even when assigning the same numeric scale", () => {
+
+		const resolution = new Resolution();
+		resolution.setBaseSize(128, 64);
+		resolution.setPreferredSize(40, 20);
+		resolution.scale = 1;
+
+		assert.equal(resolution.width, 128);
+		assert.equal(resolution.height, 64);
+
+	});
+
+	it("does not emit configuration changes for identical sizing settings", () => {
+
+		const resolution = new Resolution();
+		resolution.setBaseSize(128, 64);
+		resolution.setPreferredSize(40, 20);
+		let changes = 0;
+		resolution.addEventListener("change", () => ++changes);
+
+		resolution.setBaseSize(128, 64);
+		resolution.setPreferredSize(40, 20);
+		resolution.pixelRatio = 1;
+
+		assert.equal(changes, 0);
+
+	});
+
 });
