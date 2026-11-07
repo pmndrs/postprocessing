@@ -20,8 +20,14 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	static readonly AUTO_SIZE = AUTO_SIZE;
 
 	/**
+	 * A change event listener for the {@link source} resolution.
+	 */
+
+	private readonly listener: () => void;
+
+	/**
 	 * The unscaled base resolution in logical pixels.
-	*/
+	 */
 
 	private readonly baseSize: Vector2;
 
@@ -50,12 +56,10 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	private _scale: number;
 
 	/**
-	 * Indicates whether this resolution is currently locked.
-	 *
-	 * A resolution will be locked for the duration of a `change` event dispatch.
+	 * @see {@link setSource}
 	 */
 
-	private locked: boolean;
+	private source: Resolution | null;
 
 	/**
 	 * Constructs a new resolution.
@@ -69,12 +73,14 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 		super();
 
+		this.listener = () => this.onSourceChange();
 		this.baseSize = new Vector2(1, 1);
 		this.preferredSize = new Vector2(width, height);
 		this.effectiveSize = new Vector2();
+
 		this._pixelRatio = 1.0;
 		this._scale = scale;
-		this.locked = false;
+		this.source = null;
 
 		this.addEventListener("change", () => this.updateEffectiveSize());
 		this.updateEffectiveSize();
@@ -118,6 +124,20 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 		}
 
 		effective.multiplyScalar(this.scaledPixelRatio).floor();
+
+	}
+
+	/**
+	 * Copies the {@link baseSize} of the {@link source} resolution.
+	 */
+
+	private onSourceChange(): void {
+
+		if(this.source !== null) {
+
+			this.copyBaseSize(this.source);
+
+		}
 
 	}
 
@@ -450,6 +470,27 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	effectivelyEquals(resolution: Resolution): boolean {
 
 		return this.effectiveSize.equals(resolution.preferredSize);
+
+	}
+
+	/**
+	 * Copies the {@link baseSize} of the given resolution and keeps it synchronized.
+	 *
+	 * @param value - The source resolution. Set to `null` to disconnect.
+	 */
+
+	setSource(value: Resolution | null): void {
+
+		if(this.source === value) {
+
+			return;
+
+		}
+
+		this.source?.removeEventListener("change", this.listener);
+		this.source = value;
+		this.source?.addEventListener("change", this.listener);
+		this.onSourceChange();
 
 	}
 
