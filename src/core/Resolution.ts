@@ -20,12 +20,6 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	static readonly AUTO_SIZE = AUTO_SIZE;
 
 	/**
-	 * A change event listener for the {@link source} resolution.
-	 */
-
-	private readonly listener: () => void;
-
-	/**
 	 * The unscaled base resolution in logical pixels.
 	 */
 
@@ -44,6 +38,18 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	private readonly effectiveSize: Vector2;
 
 	/**
+	 * A change event listener for the {@link source} resolution.
+	 */
+
+	private readonly sourceListener: () => void;
+
+	/**
+	 * @see {@link setSource}
+	 */
+
+	private source: Resolution | null;
+
+	/**
 	 * @see {@link pixelRatio}
 	 */
 
@@ -54,12 +60,6 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	 */
 
 	private _scale: number;
-
-	/**
-	 * @see {@link setSource}
-	 */
-
-	private source: Resolution | null;
 
 	/**
 	 * Constructs a new resolution.
@@ -73,14 +73,15 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 		super();
 
-		this.listener = () => this.onSourceChange();
 		this.baseSize = new Vector2(1, 1);
 		this.preferredSize = new Vector2(width, height);
 		this.effectiveSize = new Vector2();
 
+		this.sourceListener = () => this.copyBaseSize(this.source!);
+		this.source = null;
+
 		this._pixelRatio = 1.0;
 		this._scale = scale;
-		this.source = null;
 
 		this.addEventListener("change", () => this.updateEffectiveSize());
 		this.updateEffectiveSize();
@@ -314,20 +315,6 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	}
 
 	/**
-	 * Copies the {@link baseSize} of the {@link source} resolution.
-	 */
-
-	private onSourceChange(): void {
-
-		if(this.source !== null) {
-
-			this.copyBaseSize(this.source);
-
-		}
-
-	}
-
-	/**
 	 * Dispatches a `change` event.
 	 */
 
@@ -504,10 +491,15 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 		}
 
-		this.source?.removeEventListener("change", this.listener);
+		this.source?.removeEventListener("change", this.sourceListener);
 		this.source = value;
-		this.source?.addEventListener("change", this.listener);
-		this.onSourceChange();
+
+		if(this.source !== null) {
+
+			this.source.addEventListener("change", this.sourceListener);
+			this.copyBaseSize(this.source);
+
+		}
 
 	}
 
