@@ -87,59 +87,7 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 	}
 
-	/**
-	 * Calculates the effective size.
-	 */
-
-	private updateEffectiveSize(): void {
-
-		const base = this.baseSize;
-		const preferred = this.preferredSize;
-		const effective = this.effectiveSize;
-
-		effective.copy(base);
-
-		if(preferred.width !== AUTO_SIZE) {
-
-			// Absolute width.
-			effective.width = preferred.width;
-
-		} else if(preferred.height !== AUTO_SIZE) {
-
-			// Dynamic width, absolute height.
-			effective.width = Math.round(preferred.height * (base.width / Math.max(base.height, 1)));
-
-		}
-
-		if(preferred.height !== AUTO_SIZE) {
-
-			// Absolute height.
-			effective.height = preferred.height;
-
-		} else if(preferred.width !== AUTO_SIZE) {
-
-			// Dynamic height, absolute width.
-			effective.height = Math.round(preferred.width / Math.max(base.width / Math.max(base.height, 1), 1));
-
-		}
-
-		effective.multiplyScalar(this.scaledPixelRatio).floor();
-
-	}
-
-	/**
-	 * Copies the {@link baseSize} of the {@link source} resolution.
-	 */
-
-	private onSourceChange(): void {
-
-		if(this.source !== null) {
-
-			this.copyBaseSize(this.source);
-
-		}
-
-	}
+	// #region Accessors
 
 	/**
 	 * The effective width, calculated based on the preferred size, pixel ratio and resolution scale.
@@ -275,6 +223,121 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	}
 
 	/**
+	 * The unscaled preferred width in logical pixels.
+	 *
+	 * @defaultValue {@link Resolution.AUTO_SIZE}
+	 */
+
+	get preferredWidth(): number {
+
+		return this.preferredSize.width;
+
+	}
+
+	set preferredWidth(value: number) {
+
+		if(this.preferredSize.width !== value) {
+
+			this.preferredSize.width = value;
+			this.setChanged();
+
+		}
+
+	}
+
+	/**
+	 * The unscaled preferred height in logical pixels.
+	 *
+	 * @defaultValue {@link Resolution.AUTO_SIZE}
+	 */
+
+	get preferredHeight(): number {
+
+		return this.preferredSize.height;
+
+	}
+
+	set preferredHeight(value: number) {
+
+		if(this.preferredSize.height !== value) {
+
+			this.preferredSize.height = value;
+			this.setChanged();
+
+		}
+
+	}
+
+	get x(): number { return this.width; }
+	get y(): number { return this.height; }
+
+	// #endregion
+
+	/**
+	 * Calculates the effective size.
+	 */
+
+	private updateEffectiveSize(): void {
+
+		const base = this.baseSize;
+		const preferred = this.preferredSize;
+		const effective = this.effectiveSize;
+
+		effective.copy(base);
+
+		if(preferred.width !== AUTO_SIZE) {
+
+			// Absolute width.
+			effective.width = preferred.width;
+
+		} else if(preferred.height !== AUTO_SIZE) {
+
+			// Dynamic width, absolute height.
+			effective.width = Math.round(preferred.height * (base.width / Math.max(base.height, 1)));
+
+		}
+
+		if(preferred.height !== AUTO_SIZE) {
+
+			// Absolute height.
+			effective.height = preferred.height;
+
+		} else if(preferred.width !== AUTO_SIZE) {
+
+			// Dynamic height, absolute width.
+			effective.height = Math.round(preferred.width / Math.max(base.width / Math.max(base.height, 1), 1));
+
+		}
+
+		effective.multiplyScalar(this.scaledPixelRatio).floor();
+
+	}
+
+	/**
+	 * Copies the {@link baseSize} of the {@link source} resolution.
+	 */
+
+	private onSourceChange(): void {
+
+		if(this.source !== null) {
+
+			this.copyBaseSize(this.source);
+
+		}
+
+	}
+
+	/**
+	 * Dispatches a `change` event.
+	 */
+
+	protected setChanged(): void {
+
+		this.dispatchEvent({ type: "change" });
+
+	}
+
+	/**
 	 * Sets the base size in logical pixels.
 	 *
 	 * @param width - The width.
@@ -316,52 +379,6 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 		if(!this.baseSize.equals(resolution.baseSize)) {
 
 			this.baseSize.copy(resolution.baseSize);
-			this.setChanged();
-
-		}
-
-	}
-
-	/**
-	 * The unscaled preferred width in logical pixels.
-	 *
-	 * @defaultValue {@link Resolution.AUTO_SIZE}
-	 */
-
-	get preferredWidth(): number {
-
-		return this.preferredSize.width;
-
-	}
-
-	set preferredWidth(value: number) {
-
-		if(this.preferredSize.width !== value) {
-
-			this.preferredSize.width = value;
-			this.setChanged();
-
-		}
-
-	}
-
-	/**
-	 * The unscaled preferred height in logical pixels.
-	 *
-	 * @defaultValue {@link Resolution.AUTO_SIZE}
-	 */
-
-	get preferredHeight(): number {
-
-		return this.preferredSize.height;
-
-	}
-
-	set preferredHeight(value: number) {
-
-		if(this.preferredSize.height !== value) {
-
-			this.preferredSize.height = value;
 			this.setChanged();
 
 		}
@@ -493,18 +510,5 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 		this.onSourceChange();
 
 	}
-
-	/**
-	 * Dispatches a `change` event.
-	 */
-
-	protected setChanged(): void {
-
-		this.dispatchEvent({ type: "change" });
-
-	}
-
-	get x(): number { return this.width; }
-	get y(): number { return this.height; }
 
 }
