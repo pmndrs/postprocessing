@@ -20,7 +20,7 @@ export function require(name: string): unknown {
 			return window.VENDOR;
 
 		default:
-			throw new Error(`Cannot require ${name}`);
+			throw new Error(`Dynamic require of "${name}" is not supported`);
 
 	}
 
