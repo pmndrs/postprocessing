@@ -1,1 +1,3 @@
-console.log("Hello World");
+import { WebGLRenderer } from "three";
+
+console.log(WebGLRenderer);
