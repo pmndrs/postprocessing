@@ -252,7 +252,9 @@ export class BufferDebugPass extends Pass<BufferDebugMaterial> {
 
 		for(const view of this.views) {
 
+			view.dispose();
 			view.geometry.dispose();
+			(view.material as MeshBasicMaterial).dispose();
 			this.debugScene.remove(view);
 
 		}
