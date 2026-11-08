@@ -333,6 +333,13 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 	setBaseSize(width: number, height: number): void {
 
+		if(this.source !== null) {
+
+			// Ignore manual base size changes when there's an active source resolution.
+			return;
+
+		}
+
 		if(this.baseSize.width !== width || this.baseSize.height !== height) {
 
 			this.baseSize.set(width, height);
@@ -362,6 +369,13 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	 */
 
 	copyBaseSize(resolution: Resolution): void {
+
+		if(this.source !== null && this.source !== resolution) {
+
+			// The given resolution is not the linked source; ignore.
+			return;
+
+		}
 
 		if(!this.baseSize.equals(resolution.baseSize)) {
 
