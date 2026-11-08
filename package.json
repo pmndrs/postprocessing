@@ -1,9 +1,26 @@
 {
 	"name": "postprocessing",
 	"version": "7.0.0-beta.16",
+	"publishConfig": {
+		"tag": "beta"
+	},
 	"description": "An advanced post-processing library for three.js.",
-	"homepage": "https://github.com/pmndrs/postprocessing",
 	"license": "Zlib",
+	"author": "Raoul van Rüschen <vanruesc@outlook.de>",
+	"homepage": "https://github.com/pmndrs/postprocessing",
+	"repository": {
+		"url": "git+https://github.com/pmndrs/postprocessing.git"
+	},
+	"bugs": "https://github.com/pmndrs/postprocessing/issues",
+	"keywords": [
+		"three",
+		"effects",
+		"rendering",
+		"framegraph",
+		"gbuffer",
+		"webgl",
+		"webgpu"
+	],
 	"type": "module",
 	"sideEffects": false,
 	"main": "./dist/index.js",
@@ -14,70 +31,18 @@
 			"default": "./dist/index.js"
 		}
 	},
+	"files": [
+		"./dist"
+	],
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
 			"version": ">=12 <13",
 			"onFail": "error"
-		},
-		"runtime": {
-			"name": "node",
-			"version": ">=24",
-			"onFail": "error"
 		}
 	},
-	"keywords": [
-		"effect",
-		"filter",
-		"framegraph",
-		"gbuffer",
-		"pass",
-		"rendering",
-		"rendertexture",
-		"rtt",
-		"three",
-		"webgl",
-		"webgpu"
-	],
-	"author": {
-		"name": "Raoul van Rüschen",
-		"email": "vanruesc@outlook.de"
-	},
-	"repository": {
-		"url": "git+https://github.com/pmndrs/postprocessing.git"
-	},
-	"bugs": {
-		"url": "https://github.com/pmndrs/postprocessing/issues"
-	},
-	"files": [
-		"./dist"
-	],
-	"publishConfig": {
-		"tag": "beta"
-	},
-	"scripts": {
-		"clean": "del-cli temp dist public test/e2e/pages/dist",
-		"lint": "eslint src test",
-		"format": "eslint --fix src test",
-		"build": "run-p build:*",
-		"build:js": "node build.js",
-		"build:test": "node test/build.js",
-		"build:tsc": "tsc -p tsconfig.d.json",
-		"build:doc": "typedoc --tsconfig tsconfig.d.json",
-		"watch": "run-p watch:*",
-		"watch:js": "node build.js -w",
-		"watch:tsc": "tsc -p tsconfig.d.json --watch --preserveWatchOutput",
-		"deploy": "cpy llms.txt public/llms.txt",
-		"gzip": "gzipper c \"public\"",
-		"pretest": "run-s clean lint build",
-		"test": "run-s test:*",
-		"test:unit": "node --test \"test/unit/**/*.ts\"",
-		"test:e2e": "playwright test",
-		"prepublishOnly": "run-s test",
-		"dev": "pnpm --parallel -r watch"
-	},
 	"peerDependencies": {
-		"three": ">= 0.179.0 < 0.186.0"
+		"three": ">=0.182 <0.188"
 	},
 	"devDependencies": {
 		"@playwright/test": "catalog:",
@@ -96,5 +61,26 @@
 		"typedoc-plugin-markdown": "catalog:",
 		"typedoc-plugin-mdn-links": "catalog:",
 		"typescript": "catalog:"
+	},
+	"scripts": {
+		"dev": "pnpm --parallel -r watch",
+		"watch": "run-p watch:*",
+		"watch:js": "node build.js -w",
+		"watch:tsc": "tsc -p tsconfig.d.json --watch --preserveWatchOutput",
+		"build": "run-p build:*",
+		"build:js": "node build.js",
+		"build:test": "node test/build.js",
+		"build:tsc": "tsc -p tsconfig.d.json",
+		"build:doc": "typedoc --tsconfig tsconfig.d.json",
+		"lint": "eslint src test",
+		"format": "eslint --fix src test",
+		"pretest": "run-s clean lint build",
+		"test": "run-s test:*",
+		"test:unit": "node --test \"test/unit/**/*.ts\"",
+		"test:e2e": "playwright test",
+		"clean": "del-cli temp dist public test/e2e/pages/dist",
+		"deploy": "cpy llms.txt public/llms.txt",
+		"gzip": "gzipper c \"public\"",
+		"prepublishOnly": "run-s test"
 	}
 }
