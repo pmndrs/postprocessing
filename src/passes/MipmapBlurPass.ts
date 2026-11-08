@@ -55,7 +55,7 @@ export class MipmapBlurPass extends Pass<DownsamplingMaterial | UpsamplingMateri
 
 	/**
 	 * @see {@link fullResolutionUpsampling}
-	*/
+	 */
 
 	private _fullResolutionUpsampling: boolean;
 
@@ -85,7 +85,7 @@ export class MipmapBlurPass extends Pass<DownsamplingMaterial | UpsamplingMateri
 
 	/**
 	 * An upsampling material.
-	*/
+	 */
 
 	private upsamplingMaterial: UpsamplingMaterial;
 

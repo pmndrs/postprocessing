@@ -35,6 +35,7 @@ export interface GaussianBlurMaterialOptions {
  * An optimized Gaussian blur material.
  *
  * Based on "An investigation of fast real-time GPU-based image blur algorithms" by Filip Strugar, Intel, 2014.
+ *
  * @see https://www.intel.com/content/www/us/en/developer/articles/technical/an-investigation-of-fast-real-time-gpu-based-image-blur-algorithms.html)
  * @category Materials
  */

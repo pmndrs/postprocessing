@@ -61,31 +61,31 @@ export class SMAAEffect extends Effect implements SMAAEffectOptions {
 
 	/**
 	 * A render target for the SMAA edge detection.
-	*/
+	 */
 
 	private readonly bufferEdges: RenderTargetResource;
 
 	/**
 	 * A render target for the SMAA edge weights.
-	*/
+	 */
 
 	private readonly bufferWeights: RenderTargetResource;
 
 	/**
-	* A clear operation for the edges buffer.
-	*/
+	 * A clear operation for the edges buffer.
+	 */
 
 	private clear: ClearOperation;
 
 	/**
-	* An edge detection pass.
-	*/
+	 * An edge detection pass.
+	 */
 
 	private edgeDetectionPass: ShaderPass<SMAAEdgeDetectionMaterial>;
 
 	/**
-	* An SMAA weights pass.
-	*/
+	 * An SMAA weights pass.
+	 */
 
 	private weightsPass: ShaderPass<SMAAWeightsMaterial>;
 

@@ -478,7 +478,7 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	}
 
 	/**
-	 * Copies the {@link baseSize} of the given resolution and keeps it synchronized.
+	 * Copies the base size of the given resolution and keeps it synchronized.
 	 *
 	 * @param value - The source resolution. Set to `null` to disconnect.
 	 */
