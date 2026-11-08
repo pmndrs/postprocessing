@@ -522,6 +522,7 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	/**
 	 * Uses the effective size of the given resolution as the base size and keeps it synchronized.
 	 *
+	 * @remarks The {@link pixelRatio} will be set to `1.0` while a source is active.
 	 * @param value - The source resolution. Set to `null` to disconnect.
 	 */
 
