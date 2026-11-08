@@ -312,11 +312,7 @@ export class SMAAEffect extends Effect implements SMAAEffectOptions {
 
 	override onCameraChange(_previous: Camera | null, current: Camera | null): void {
 
-		if(current !== null) {
-
-			this.edgeDetectionMaterial.copyCameraSettings(current);
-
-		}
+		this.edgeDetectionMaterial.copyCameraSettings(current);
 
 	}
 

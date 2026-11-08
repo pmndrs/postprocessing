@@ -227,12 +227,7 @@ export class GeometryPass extends Pass implements GeometryPassOptions, Selective
 		}
 
 		const depthTexture = (this.in.buffers.get(GBuffer.DEPTH)?.value ?? null) as DepthTexture | null;
-
-		if(depthTexture !== null && this.gBuffer.descriptor.options.depthTexture !== depthTexture) {
-
-			this.gBuffer.descriptor.depthTexture = depthTexture;
-
-		}
+		this.gBuffer.descriptor.depthTexture = depthTexture;
 
 	}
 
