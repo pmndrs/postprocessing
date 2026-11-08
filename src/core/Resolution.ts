@@ -77,7 +77,7 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 		this.preferredSize = new Vector2(width, height);
 		this.effectiveSize = new Vector2();
 
-		this.sourceListener = () => this.copyBaseSize(this.source!);
+		this.sourceListener = () => this.onSourceChange();
 		this.source = null;
 
 		this._pixelRatio = 1.0;
@@ -133,6 +133,13 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	}
 
 	set pixelRatio(value: number) {
+
+		if(this.source !== null) {
+
+			// Ignore manual base size changes when there's an active source resolution.
+			return;
+
+		}
 
 		if(this._pixelRatio !== value) {
 
@@ -315,6 +322,27 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	}
 
 	/**
+	 * Handles {@link source} resolution changes.
+	 */
+
+	private onSourceChange(): void {
+
+		if(this.source === null) {
+
+			return;
+
+		}
+
+		if(!this.baseSize.equals(this.source.effectiveSize)) {
+
+			this.baseSize.copy(this.source.effectiveSize);
+			this.setChanged();
+
+		}
+
+	}
+
+	/**
 	 * Dispatches a `change` event.
 	 */
 
@@ -370,9 +398,9 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 	copyBaseSize(resolution: Resolution): void {
 
-		if(this.source !== null && this.source !== resolution) {
+		if(this.source !== null) {
 
-			// The given resolution is not the linked source; ignore.
+			// Ignore manual base size changes when there's an active source resolution.
 			return;
 
 		}
@@ -492,7 +520,7 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 	}
 
 	/**
-	 * Copies the base size of the given resolution and keeps it synchronized.
+	 * Uses the effective size of the given resolution as the base size and keeps it synchronized.
 	 *
 	 * @param value - The source resolution. Set to `null` to disconnect.
 	 */
@@ -510,8 +538,12 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 		if(this.source !== null) {
 
+			// Set the pixel ratio to 1 when using a source resolution.
+			this._pixelRatio = 1.0;
+
+			// Set up the listener and update the base size now.
 			this.source.addEventListener("change", this.sourceListener);
-			this.copyBaseSize(this.source);
+			this.onSourceChange();
 
 		}
 
