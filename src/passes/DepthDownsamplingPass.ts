@@ -59,24 +59,18 @@ export class DepthDownsamplingPass extends Pass<DepthDownsamplingMaterial> {
 
 		this.fullscreenMaterial.depthBuffer = this.in.buffers.get(GBuffer.DEPTH)?.value ?? null;
 		this.fullscreenMaterial.normalBuffer = this.in.buffers.get(GBuffer.NORMAL)?.value ?? null;
-		this.onResolutionChange();
+
+		// Use the size of the input depth buffer as the base size for the target buffer.
+		const renderTarget = this.in.buffers.get(GBuffer.DEPTH)?.renderTarget;
+		this.resolution.setSource(renderTarget?.resolution ?? null);
 
 	}
 
 	protected override onResolutionChange(): void {
 
-		// Use the resolution of the input buffer to calculate the depth/normal buffer texel size.
-		const inputBuffer = this.in.defaultBuffer?.value ?? null;
-
-		if(inputBuffer === null) {
-
-			return;
-
-		}
-
-		const imgData = inputBuffer.source.data as ImageData;
-		const { width, height } = imgData;
-		this.fullscreenMaterial.setSize(width, height);
+		const { baseWidth, baseHeight, width, height } = this.resolution;
+		this.fullscreenMaterial.setSize(baseWidth, baseHeight);
+		this.buffer.resolution.setSize(width, height);
 
 	}
 

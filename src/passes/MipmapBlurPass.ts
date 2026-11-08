@@ -1,4 +1,3 @@
-import { ColorSpace, PixelFormat } from "three";
 import { RenderTargetResource } from "../core/io/RenderTargetResource.js";
 import { TextureResource } from "../core/io/TextureResource.js";
 import { Pass } from "../core/Pass.js";
@@ -258,16 +257,17 @@ export class MipmapBlurPass extends Pass<DownsamplingMaterial | UpsamplingMateri
 
 		}
 
-		this.onResolutionChange();
-
 	}
 
 	protected override onInputChange(): void {
 
 		// The output buffer settings depend on the input buffer.
-		const inputTexture = this.in.defaultBuffer?.value ?? null;
+		const renderTarget = this.in.defaultBuffer?.renderTarget ?? null;
 
-		if(inputTexture === null) {
+		// The size of the mipmaps depends on the main input buffer size.
+		this.resolution.setSource(renderTarget?.resolution ?? null);
+
+		if(renderTarget === null) {
 
 			return;
 
@@ -284,42 +284,9 @@ export class MipmapBlurPass extends Pass<DownsamplingMaterial | UpsamplingMateri
 			// texture.colorSpace = colorSpace;
 			// renderTarget.dispose();
 
-			mipmap.descriptor.texture.setValues({
-				colorSpace: inputTexture.colorSpace as ColorSpace,
-				format: inputTexture.format as PixelFormat,
-				internalFormat: inputTexture.internalFormat,
-				type: inputTexture.type
-			});
-
-		}
-
-		this.onResolutionChange();
-
-	}
-
-	protected override onResolutionChange(): void {
-
-		const inputBuffer = this.in.defaultBuffer?.value ?? null;
-
-		if(inputBuffer === null) {
-
-			return;
-
-		}
-
-		// The size of the mipmaps depends on the main input buffer size.
-		const imgData = inputBuffer.source.data as ImageData;
-		let { width, height } = imgData;
-
-		for(let i = 0, l = this.downsamplingMipmaps.length; i < l; ++i) {
-
-			this.downsamplingMipmaps[i].resolution.setBaseSize(width, height);
-
-		}
-
-		for(let i = 0, l = this.upsamplingMipmaps.length; i < l; ++i) {
-
-			this.upsamplingMipmaps[i].resolution.setBaseSize(width, height);
+			mipmap.descriptor.texture.setValues(
+				renderTarget.descriptor.texture.values
+			);
 
 		}
 
@@ -342,8 +309,7 @@ export class MipmapBlurPass extends Pass<DownsamplingMaterial | UpsamplingMateri
 		const upsamplingMipmaps = this.upsamplingMipmaps;
 
 		let previousBuffer = inputBuffer;
-		const imgData = previousBuffer.source.data as ImageData;
-		let { width, height } = imgData;
+		let { width, height } = this.resolution;
 
 		// Downsample the input to the highest MIP level (smallest mipmap).
 		this.fullscreenMaterial = downsamplingMaterial;

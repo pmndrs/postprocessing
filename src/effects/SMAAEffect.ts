@@ -310,14 +310,6 @@ export class SMAAEffect extends Effect implements SMAAEffectOptions {
 
 	}
 
-	protected override onResolutionChange(): void {
-
-		const { width, height } = this.resolution;
-		this.bufferEdges.resolution.setBaseSize(width, height);
-		this.bufferWeights.resolution.setBaseSize(width, height);
-
-	}
-
 	override onCameraChange(_previous: Camera | null, current: Camera | null): void {
 
 		if(current !== null) {

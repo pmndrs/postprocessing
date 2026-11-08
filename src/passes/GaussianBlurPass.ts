@@ -1,4 +1,3 @@
-import { ColorSpace, PixelFormat } from "three";
 import { RenderTargetResource } from "../core/io/RenderTargetResource.js";
 import { TextureResource } from "../core/io/TextureResource.js";
 import { Pass } from "../core/Pass.js";
@@ -125,9 +124,12 @@ export class GaussianBlurPass extends Pass<GaussianBlurMaterial> implements Gaus
 	protected override onInputChange(): void {
 
 		// The output buffer settings depend on the input buffer.
-		const inputTexture = this.in.defaultBuffer?.value ?? null;
+		const renderTarget = this.in.defaultBuffer?.renderTarget ?? null;
 
-		if(inputTexture === null) {
+		// Use the size of the input buffer as the base size for the blur buffers.
+		this.resolution.setSource(renderTarget?.resolution ?? null);
+
+		if(renderTarget === null) {
 
 			return;
 
@@ -135,34 +137,20 @@ export class GaussianBlurPass extends Pass<GaussianBlurMaterial> implements Gaus
 
 		for(const buffer of [this.bufferX, this.bufferY]) {
 
-			buffer.descriptor.texture.setValues({
-				colorSpace: inputTexture.colorSpace as ColorSpace,
-				format: inputTexture.format as PixelFormat,
-				type: inputTexture.type
-			});
+			buffer.descriptor.texture.setValues(
+				renderTarget.descriptor.texture.values
+			);
 
 		}
-
-		this.onResolutionChange();
 
 	}
 
 	protected override onResolutionChange(): void {
 
-		// Use the size of the input texture to calculate the texel size for sampling.
-		const inputBuffer = this.in.defaultBuffer?.value ?? null;
-
-		if(inputBuffer === null) {
-
-			return;
-
-		}
-
-		const resolution = this.resolution;
-		const inputBufferSize = inputBuffer.source.data as ImageData;
 		// Downsample only along the blurred axis to avoid undersampling and aliasing on the other axis.
-		this.bufferX.resolution.setBaseSize(resolution.width, resolution.baseHeight);
-		this.bufferY.resolution.setBaseSize(resolution.width, resolution.height);
+		const resolution = this.resolution;
+		this.bufferX.resolution.setSize(resolution.width, resolution.baseHeight);
+		this.bufferY.resolution.setSize(resolution.width, resolution.height);
 
 	}
 
@@ -181,12 +169,12 @@ export class GaussianBlurPass extends Pass<GaussianBlurMaterial> implements Gaus
 		// Downsample only along the axis being blurred:
 		// W × H ──[blur X + ↓X]──► W' × H ──[blur Y + ↓Y]──► W' × H'
 
-		const inputBufferSize = inputBuffer.source.data as ImageData;
+		const resolution = this.resolution;
 		const blurMaterial = this.fullscreenMaterial;
 
 		// Blur direction: Horizontal
 		blurMaterial.direction.set(1.0, 0.0);
-		blurMaterial.setSize(inputBufferSize.width, inputBufferSize.height);
+		blurMaterial.setSize(resolution.baseWidth, resolution.baseHeight);
 		blurMaterial.inputBuffer = inputBuffer;
 		this.setRenderTarget(renderTargetX);
 		this.renderFullscreen();
