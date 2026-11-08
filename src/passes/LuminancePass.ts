@@ -1,4 +1,3 @@
-import { ColorSpace, PixelFormat } from "three";
 import { RenderTargetResource } from "../core/io/RenderTargetResource.js";
 import { TextureResource } from "../core/io/TextureResource.js";
 import { Pass } from "../core/Pass.js";
@@ -50,19 +49,20 @@ export class LuminancePass extends Pass<LuminanceHighPassMaterial> {
 	protected override onInputChange(): void {
 
 		// The output buffer settings depend on the input buffer.
-		const inputTexture = this.in.defaultBuffer?.value ?? null;
+		const renderTarget = this.in.defaultBuffer?.renderTarget ?? null;
 
-		if(inputTexture === null) {
+		// Use the size of the input buffer as the base size for the target buffer.
+		this.resolution.setSource(renderTarget?.resolution ?? null);
+
+		if(renderTarget === null) {
 
 			return;
 
 		}
 
-		this.buffer.descriptor.texture.setValues({
-			colorSpace: inputTexture.colorSpace as ColorSpace,
-			format: inputTexture.format as PixelFormat,
-			type: inputTexture.type
-		});
+		this.buffer.descriptor.texture.setValues(
+			renderTarget.descriptor.texture.values
+		);
 
 	}
 
