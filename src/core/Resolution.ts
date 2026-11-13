@@ -515,7 +515,7 @@ export class Resolution extends EventDispatcher<BaseEventMap> implements Vector2
 
 	effectivelyEquals(resolution: Resolution): boolean {
 
-		return this.effectiveSize.equals(resolution.preferredSize);
+		return this.effectiveSize.equals(resolution.effectiveSize);
 
 	}
 
