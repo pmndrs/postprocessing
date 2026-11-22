@@ -6,7 +6,7 @@ Thanks for contributing! This document covers the development workflow and conve
 
 For substantial changes, open an issue first to discuss the approach. Keep changes focused and avoid unrelated refactoring.
 
-Follow existing project patterns, abstractions, formatting, and naming conventions. Prefer small, focused changes over new infrastructure or abstractions. New classes and class members should include appropriate documentation comments.
+Follow existing project patterns, abstractions, formatting, and naming conventions. Prefer small, focused changes over new infrastructure or abstractions. New classes, class members and functions should include appropriate documentation comments.
 
 ## Development
 
