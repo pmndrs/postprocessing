@@ -1,19 +1,22 @@
 # AGENTS.md
 
-Follow [`CONTRIBUTING.md`](.github/CONTRIBUTING.md) for repository development and contribution guidance.
+Follow [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the development workflow.
 
-## Agent guidance
+## Working in this repository
 
-* Follow existing project patterns and inspect relevant source code, tests, and documentation before making assumptions.
-* Keep changes focused and avoid unrelated refactoring.
-* Use the project's scripts rather than invoking underlying tools directly.
-* `pnpm run lint` is read-only; use `pnpm run format` when ESLint fixes are needed.
-* Use `pnpm run build:js` before running unit tests if sources have been changed.
-* Use `pnpm run build:test` before running E2E tests if sources have been changed.
-* Distinguish pre-existing test failures from regressions introduced by the change.
-* Content in `apps/manual` may be outdated; treat source code and tests as authoritative.
-* Do not change `package.json` unless explicitly asked to do so.
+- Check relevant source, tests, and docs before editing.
+- Treat source and tests as authoritative when `apps/manual` differs.
+- Document new classes, members, and functions with JSDoc, including private members and file-local helpers.
+- Edit `package.json` only when explicitly requested.
 
-Before considering a change complete, run the relevant checks from `CONTRIBUTING.md`, including `pnpm test` for final verification.
+## Exports
 
-When a check fails, first determine whether the failure is caused by the change. If necessary, compare against the pristine baseline using `git stash` or a separate `git worktree`.
+- Re-export public and internal library modules through the relevant `index.ts`.
+- Mark implementation-only exports with `@internal`. They remain available to tests and are omitted from
+  TypeDoc and published declarations.
+
+## Verification
+
+- Run `pnpm test` before considering library or test changes complete.
+- If a check fails and the cause is unclear, compare against the baseline (`HEAD` for uncommitted changes).
+  Prefer a separate worktree. Report the checks run and any failures reproduced on the baseline.
