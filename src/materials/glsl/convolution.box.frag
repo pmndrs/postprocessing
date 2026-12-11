@@ -260,7 +260,7 @@ void main() {
 
 				for(int y = -KERNEL_SIZE_HALF; y <= KERNEL_SIZE_HALF; ++y) {
 
-					result += getTexel(uv + vec2(x, y) * s);
+					result += getTexel(vUv + vec2(x, y) * s);
 
 				}
 
