@@ -217,7 +217,7 @@ export class BoxBlurMaterial extends ShaderMaterial {
 
 	set bilateral(value) {
 
-		if(value !== null) {
+		if(value) {
 
 			this.defines.BILATERAL = "1";
 
