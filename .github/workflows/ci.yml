@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches:
-      - "*"
+      - "**"
 
 jobs:
   test:
@@ -15,8 +15,7 @@ jobs:
       - name: Install pnpm and Node.js
         uses: pnpm/setup@v3
         with:
-          version: 12
-          runtime: node@24
+          runtime: node@26
           cache: true
       - name: Build and test
         run: pnpm -r test
