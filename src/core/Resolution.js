@@ -109,7 +109,7 @@ export class Resolution extends EventDispatcher {
 
 		} else if(preferred.width !== AUTO_SIZE) {
 
-			effective.height = Math.round(preferred.width / Math.max(base.width / Math.max(base.height, 1), 1));
+			effective.height = Math.round((preferred.width * base.height) / Math.max(base.width, 1));
 
 		} else {
 

@@ -60,3 +60,24 @@ test("properly calculates sizes when using AUTO_SIZE", t => {
 	t.is(resolution.getHeight(), Math.round(720 / aspect));
 
 });
+
+test("keeps the aspect ratio of a portrait base size when using AUTO_SIZE", t => {
+
+	const resolution = new Resolution({ setSize(width, height) {} });
+
+	const aspect = 1080 / 1920;
+	resolution.setBaseSize(1080, 1920);
+
+	resolution.setPreferredWidth(Resolution.AUTO_SIZE);
+	resolution.setPreferredHeight(480);
+
+	t.is(resolution.getWidth(), Math.round(480 * aspect));
+	t.is(resolution.getHeight(), 480);
+
+	resolution.setPreferredWidth(270);
+	resolution.setPreferredHeight(Resolution.AUTO_SIZE);
+
+	t.is(resolution.getWidth(), 270);
+	t.is(resolution.getHeight(), Math.round(270 / aspect));
+
+});
