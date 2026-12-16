@@ -9178,7 +9178,7 @@ export class LUTCubeLoader extends Loader {
 	 * @param {String} url - The URL of the CUBE-file.
 	 * @param {Function} [onLoad] - A callback that receives the loaded lookup texture.
 	 * @param {Function} [onProgress] - A progress callback that receives the XMLHttpRequest instance.
-	 * @param {Function} [onError] - An error callback that receives the URL of the file that failed to load.
+	 * @param {Function} [onError] - An error callback that receives the error.
 	 */
 	override load(
 		url: string,
@@ -9229,7 +9229,7 @@ export class LUT3dlLoader extends Loader {
 	 * @param {String} url - The URL of the 3dl-file.
 	 * @param {Function} [onLoad] - A callback that receives the loaded lookup texture.
 	 * @param {Function} [onProgress] - A progress callback that receives the XMLHttpRequest instance.
-	 * @param {Function} [onError] - An error callback that receives the URL of the file that failed to load.
+	 * @param {Function} [onError] - An error callback that receives the error.
 	 */
 	load(
 		url: string,

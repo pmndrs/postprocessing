@@ -21,7 +21,7 @@ export class LUTCubeLoader extends Loader {
 	 * @param {String} url - The URL of the CUBE-file.
 	 * @param {Function} [onLoad] - A callback that receives the loaded lookup texture.
 	 * @param {Function} [onProgress] - A progress callback that receives the XMLHttpRequest instance.
-	 * @param {Function} [onError] - An error callback that receives the URL of the file that failed to load.
+	 * @param {Function} [onError] - An error callback that receives the error.
 	 */
 
 	load(url, onLoad = () => {}, onProgress = () => {}, onError = null) {
@@ -33,22 +33,44 @@ export class LUTCubeLoader extends Loader {
 		loader.setPath(this.path);
 		loader.setResponseType("text");
 
-		loader.load(url, (data) => {
+		const fail = (e) => {
 
-			try {
+			if(onError !== null) {
 
-				const result = this.parse(data);
-				externalManager.itemEnd(url);
-				onLoad(result);
-
-			} catch(e) {
-
-				internalManager.onError(url);
 				onError(e);
+
+			} else {
+
+				console.error(e);
 
 			}
 
-		}, onProgress);
+			externalManager.itemError(url);
+			externalManager.itemEnd(url);
+
+		};
+
+		externalManager.itemStart(url);
+
+		loader.load(url, (data) => {
+
+			let result;
+
+			try {
+
+				result = this.parse(data);
+
+			} catch(e) {
+
+				fail(e);
+				return;
+
+			}
+
+			externalManager.itemEnd(url);
+			onLoad(result);
+
+		}, onProgress, fail);
 
 	}
 
@@ -62,19 +84,9 @@ export class LUTCubeLoader extends Loader {
 
 	loadAsync(url, onProgress = () => {}) {
 
-		const externalManager = this.manager;
-		const internalManager = new LoadingManager();
-
 		return new Promise((resolve, reject) => {
 
-			internalManager.onError = (url) => {
-
-				externalManager.itemError(url);
-				reject(`Failed to load ${url}`);
-
-			};
-
-			this.load(url, resolve, onProgress);
+			this.load(url, resolve, onProgress, reject);
 
 		});
 
