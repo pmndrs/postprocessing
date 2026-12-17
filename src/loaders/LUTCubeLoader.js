@@ -67,8 +67,15 @@ export class LUTCubeLoader extends Loader {
 
 			}
 
-			externalManager.itemEnd(url);
-			onLoad(result);
+			try {
+
+				onLoad(result);
+
+			} finally {
+
+				externalManager.itemEnd(url);
+
+			}
 
 		}, onProgress, fail);
 
