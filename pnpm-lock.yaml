@@ -231,8 +231,8 @@ importers:
         specifier: ^10.17.0
         version: 10.17.0(supports-color@5.5.0)
       eslint-config-aether:
-        specifier: ^3.4.0
-        version: 3.4.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
+        specifier: ^3.4.1
+        version: 3.4.1(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3)
       gzipper:
         specifier: ^8.3.0
         version: 8.3.0(supports-color@5.5.0)
@@ -1950,8 +1950,8 @@ packages:
     engines: {node: '>= 6.0.0'}
     hasBin: true
 
-  eslint-config-aether@3.4.0:
-    resolution: {integrity: sha512-XtrdsWWzBL5yfx2UqGX8tOTWE0Sk6RumiRsQFx266RGyK3TcsIvzhMcYf9qmuVLDdgPjaiQ1RgvvU0iUJC+pEA==}
+  eslint-config-aether@3.4.1:
+    resolution: {integrity: sha512-L69mtV3hOFHD+qCwuCpuFSkjsMbLSJrtnTECm19+qLEc75IBv29zoNzAX7OSDLqGXiGcDZkqiQxH3q/LGSIB2g==}
     engines: {node: '>= 22.22.2'}
     peerDependencies:
       eslint: '>=10 <11'
@@ -5780,7 +5780,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-config-aether@3.4.0(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3):
+  eslint-config-aether@3.4.1(eslint@10.17.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@6.0.3):
     dependencies:
       '@eslint/core': 1.2.1
       '@eslint/js': 10.0.1(eslint@10.17.0(supports-color@5.5.0))
