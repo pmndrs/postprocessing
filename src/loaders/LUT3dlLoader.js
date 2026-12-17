@@ -21,7 +21,7 @@ export class LUT3dlLoader extends Loader {
 	 * @param {String} url - The URL of the 3dl-file.
 	 * @param {Function} [onLoad] - A callback that receives the loaded lookup texture.
 	 * @param {Function} [onProgress] - A progress callback that receives the XMLHttpRequest instance.
-	 * @param {Function} [onError] - An error callback that receives the URL of the file that failed to load.
+	 * @param {Function} [onError] - An error callback that receives the error.
 	 */
 
 	load(url, onLoad = () => {}, onProgress = () => {}, onError = null) {
@@ -32,24 +32,45 @@ export class LUT3dlLoader extends Loader {
 		const loader = new FileLoader(internalManager);
 		loader.setPath(this.path);
 		loader.setResponseType("text");
+
+		const fail = (e) => {
+
+			if(onError !== null) {
+
+				onError(e);
+
+			} else {
+
+				console.error(e);
+
+			}
+
+			externalManager.itemError(url);
+			externalManager.itemEnd(url);
+
+		};
+
 		externalManager.itemStart(url);
 
 		loader.load(url, (data) => {
 
+			let result;
+
 			try {
 
-				const result = this.parse(data);
-				externalManager.itemEnd(url);
-				onLoad(result);
+				result = this.parse(data);
 
 			} catch(e) {
 
-				internalManager.onError(url);
-				onError(e);
+				fail(e);
+				return;
 
 			}
 
-		}, onProgress);
+			externalManager.itemEnd(url);
+			onLoad(result);
+
+		}, onProgress, fail);
 
 	}
 
@@ -63,19 +84,9 @@ export class LUT3dlLoader extends Loader {
 
 	loadAsync(url, onProgress = () => {}) {
 
-		const externalManager = this.manager;
-		const internalManager = new LoadingManager();
-
 		return new Promise((resolve, reject) => {
 
-			internalManager.onError = (url) => {
-
-				externalManager.itemError(url);
-				reject(`Failed to load ${url}`);
-
-			};
-
-			this.load(url, resolve, onProgress);
+			this.load(url, resolve, onProgress, reject);
 
 		});
 
