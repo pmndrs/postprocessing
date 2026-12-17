@@ -33,6 +33,7 @@ export class KawaseBlurMaterial extends ShaderMaterial {
 	 * Constructs a new convolution material.
 	 *
 	 * TODO Remove texelSize param.
+	 *
 	 * @param {Vector4} [texelSize] - Deprecated.
 	 */
 

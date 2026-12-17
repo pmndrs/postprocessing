@@ -15,6 +15,7 @@ export class OutlineMaterial extends ShaderMaterial {
 	 * Constructs a new outline material.
 	 *
 	 * TODO Remove texelSize param.
+	 *
 	 * @param {Vector2} [texelSize] - The screen texel size.
 	 */
 

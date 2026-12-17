@@ -22,6 +22,7 @@ export class GodRaysMaterial extends ShaderMaterial {
 	 * Constructs a new god rays material.
 	 *
 	 * TODO Remove lightPosition param.
+	 *
 	 * @param {Vector2} lightPosition - Deprecated.
 	 */
 

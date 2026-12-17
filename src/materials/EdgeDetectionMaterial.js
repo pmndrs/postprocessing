@@ -16,6 +16,7 @@ export class EdgeDetectionMaterial extends ShaderMaterial {
 	 * Constructs a new edge detection material.
 	 *
 	 * TODO Remove parameters.
+	 *
 	 * @param {Vector2} [texelSize] - The screen texel size.
 	 * @param {EdgeDetectionMode} [mode=EdgeDetectionMode.COLOR] - The edge detection mode.
 	 */

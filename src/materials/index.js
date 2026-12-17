@@ -22,9 +22,17 @@ export * from "./SSAOMaterial.js";
 export * from "./TiltShiftBlurMaterial.js";
 export * from "./UpsamplingMaterial.js";
 
-/** @deprecated Renamed to KawaseBlurMaterial. */
+/**
+ * @deprecated Renamed to KawaseBlurMaterial.
+ */
 export { KawaseBlurMaterial as ConvolutionMaterial } from "./KawaseBlurMaterial.js";
-/** @deprecated Renamed to EdgeDetectionMaterial. */
+
+/**
+ * @deprecated Renamed to EdgeDetectionMaterial.
+ */
 export { EdgeDetectionMaterial as ColorEdgesMaterial } from "./EdgeDetectionMaterial.js";
-/** @deprecated Renamed to OutlineMaterial. */
+
+/**
+ * @deprecated Renamed to OutlineMaterial.
+ */
 export { OutlineMaterial as OutlineEdgesMaterial } from "./OutlineMaterial.js";

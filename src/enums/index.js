@@ -15,5 +15,7 @@ export * from "./ToneMappingMode.js";
 export * from "./VignetteTechnique.js";
 export * from "./WebGLExtension.js";
 
-/** @deprecated Renamed to EffectShaderSection. */
+/**
+ * @deprecated Renamed to EffectShaderSection.
+ */
 export { EffectShaderSection as Section } from "./EffectShaderSection.js";

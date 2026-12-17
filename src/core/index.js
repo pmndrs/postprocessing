@@ -10,5 +10,7 @@ export * from "./Resolution.js";
 export * from "./Selection.js";
 export * from "./Timer.js";
 
-/** @deprecated Renamed to Resolution. */
+/**
+ * @deprecated Renamed to Resolution.
+ */
 export { Resolution as Resizer } from "./Resolution.js";

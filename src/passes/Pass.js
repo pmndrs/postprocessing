@@ -38,6 +38,7 @@ export class Pass {
 	 * A shared fullscreen triangle.
 	 *
 	 * The screen size is 2x2 units (NDC). A triangle needs to be 4x4 units to fill the screen.
+	 *
 	 * @see https://michaldrobot.com/2014/04/01/gcn-execution-patterns-in-full-screen-passes/
 	 * @type {BufferGeometry}
 	 * @internal
