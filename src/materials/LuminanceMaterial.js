@@ -96,11 +96,17 @@ export class LuminanceMaterial extends ShaderMaterial {
 
 		if(this.smoothing > 0 || value > 0) {
 
-			this.defines.THRESHOLD = "1";
+			if(this.defines.THRESHOLD === undefined) {
 
-		} else {
+				this.defines.THRESHOLD = "1";
+				this.needsUpdate = true;
+
+			}
+
+		} else if(this.defines.THRESHOLD !== undefined) {
 
 			delete this.defines.THRESHOLD;
+			this.needsUpdate = true;
 
 		}
 
@@ -150,11 +156,17 @@ export class LuminanceMaterial extends ShaderMaterial {
 
 		if(this.threshold > 0 || value > 0) {
 
-			this.defines.THRESHOLD = "1";
+			if(this.defines.THRESHOLD === undefined) {
 
-		} else {
+				this.defines.THRESHOLD = "1";
+				this.needsUpdate = true;
+
+			}
+
+		} else if(this.defines.THRESHOLD !== undefined) {
 
 			delete this.defines.THRESHOLD;
+			this.needsUpdate = true;
 
 		}
 
