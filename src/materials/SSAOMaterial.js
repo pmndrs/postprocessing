@@ -674,7 +674,7 @@ export class SSAOMaterial extends ShaderMaterial {
 
 	set worldDistanceFalloff(value) {
 
-		this.distanceFalloff = value / (this.far - this.near);
+		this.distanceFalloff = Math.min(Math.max(value / (this.far - this.near), 0.0), 1.0);
 
 	}
 
@@ -730,7 +730,7 @@ export class SSAOMaterial extends ShaderMaterial {
 
 	set worldProximityThreshold(value) {
 
-		this.proximityThreshold = value / (this.far - this.near);
+		this.proximityThreshold = Math.min(Math.max(value / (this.far - this.near), 0.0), 1.0);
 
 	}
 
@@ -766,7 +766,7 @@ export class SSAOMaterial extends ShaderMaterial {
 
 	set worldProximityFalloff(value) {
 
-		this.proximityFalloff = value / (this.far - this.near);
+		this.proximityFalloff = Math.min(Math.max(value / (this.far - this.near), 0.0), 1.0);
 
 	}
 

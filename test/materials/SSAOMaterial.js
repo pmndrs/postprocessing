@@ -26,3 +26,22 @@ test("converts world distance falloff and proximity settings as lengths", t => {
 	object.dispose();
 
 });
+
+test("clamps negative world-space cutoffs before applying them", t => {
+
+	const object = new SSAOMaterial(new PerspectiveCamera(50, 1, 1, 9));
+	object.distanceThreshold = 0.5;
+	object.proximityThreshold = 0.5;
+	object.worldDistanceFalloff = -1;
+	object.worldProximityFalloff = -1;
+
+	t.deepEqual(object.uniforms.distanceCutoff.value.toArray(), [0.5, 0.5]);
+	t.deepEqual(object.uniforms.proximityCutoff.value.toArray(), [0.5, 0.5]);
+
+	object.proximityFalloff = 0.125;
+	object.worldProximityThreshold = -1;
+
+	t.deepEqual(object.uniforms.proximityCutoff.value.toArray(), [0, 0.125]);
+	object.dispose();
+
+});
