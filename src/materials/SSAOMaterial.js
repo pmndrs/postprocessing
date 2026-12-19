@@ -668,13 +668,13 @@ export class SSAOMaterial extends ShaderMaterial {
 
 	get worldDistanceFalloff() {
 
-		return -orthographicDepthToViewZ(this.distanceFalloff, this.near, this.far);
+		return this.distanceFalloff * (this.far - this.near);
 
 	}
 
 	set worldDistanceFalloff(value) {
 
-		this.distanceFalloff = viewZToOrthographicDepth(-value, this.near, this.far);
+		this.distanceFalloff = value / (this.far - this.near);
 
 	}
 
@@ -724,13 +724,13 @@ export class SSAOMaterial extends ShaderMaterial {
 
 	get worldProximityThreshold() {
 
-		return -orthographicDepthToViewZ(this.proximityThreshold, this.near, this.far);
+		return this.proximityThreshold * (this.far - this.near);
 
 	}
 
 	set worldProximityThreshold(value) {
 
-		this.proximityThreshold = viewZToOrthographicDepth(-value, this.near, this.far);
+		this.proximityThreshold = value / (this.far - this.near);
 
 	}
 
@@ -760,13 +760,13 @@ export class SSAOMaterial extends ShaderMaterial {
 
 	get worldProximityFalloff() {
 
-		return -orthographicDepthToViewZ(this.proximityFalloff, this.near, this.far);
+		return this.proximityFalloff * (this.far - this.near);
 
 	}
 
 	set worldProximityFalloff(value) {
 
-		this.proximityFalloff = viewZToOrthographicDepth(-value, this.near, this.far);
+		this.proximityFalloff = value / (this.far - this.near);
 
 	}
 
