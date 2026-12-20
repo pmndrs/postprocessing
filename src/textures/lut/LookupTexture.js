@@ -110,7 +110,7 @@ export class LookupTexture extends Data3DTexture {
 				worker.addEventListener("message", (event) => {
 
 					const lut = new LookupTexture(event.data, size);
-					this.colorSpace = lut.colorSpace;
+					lut.colorSpace = this.colorSpace;
 					lut.type = this.type;
 					lut.name = this.name;
 
@@ -352,7 +352,7 @@ export class LookupTexture extends Data3DTexture {
 		texture.generateMipmaps = false;
 		texture.needsUpdate = true;
 
-		this.colorSpace = texture.colorSpace;
+		texture.colorSpace = this.colorSpace;
 
 		return texture;
 
@@ -427,7 +427,7 @@ export class LookupTexture extends Data3DTexture {
 		lut.type = texture.type;
 		lut.name = texture.name;
 
-		texture.colorSpace = lut.colorSpace;
+		lut.colorSpace = texture.colorSpace;
 
 		return lut;
 
