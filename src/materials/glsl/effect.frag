@@ -41,10 +41,13 @@ varying vec2 vUv;
 
 vec4 sRGBToLinear(const in vec4 value) {
 
+	// Effects can produce negative colors, but pow(x, y) is undefined for x < 0.
+	vec3 color = max(value.rgb, vec3(0.0));
+
 	return vec4(mix(
-		pow(value.rgb * 0.9478672986 + vec3(0.0521327014), vec3(2.4)),
-		value.rgb * 0.0773993808,
-		vec3(lessThanEqual(value.rgb, vec3(0.04045)))
+		pow(color * 0.9478672986 + vec3(0.0521327014), vec3(2.4)),
+		color * 0.0773993808,
+		vec3(lessThanEqual(color, vec3(0.04045)))
 	), value.a);
 
 }
