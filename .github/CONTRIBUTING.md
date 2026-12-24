@@ -23,7 +23,8 @@ Use **pnpm** and the scripts defined in `package.json`. Use `pnpm run format` to
 Add or update tests for changed functionality. During development, use the most targeted test command available such as `pnpm run test:unit` for quick iteration. Run the full `pnpm test` for final verification before opening a pull request.
 
 > [!NOTE]
-> Unit tests are run as-is, but rely on the library bundle and require `pnpm build:js` after library source changes. E2E tests use individual bundles and require `pnpm run build:test` before execution if their source files or the library sources have changed.
+> `pnpm test` builds everything first. For standalone runs, use `pnpm build:js` before `pnpm test:unit` and
+> `pnpm build` before `pnpm test:e2e`. After editing only the E2E fixtures, rebuild them with `pnpm build:test`.
 
 Manually verify affected demos or visual behaviour where practical.
 

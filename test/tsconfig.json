@@ -5,9 +5,8 @@
 		"allowImportingTsExtensions": true,
 		"noEmit": true,
 		"paths": {
-			// Using library sources directly for simpler builds and to access and test internals.
-			// Consequently, E2E tests are built from library sources instead of the bundle.
-			// The unit test runner ignores this config and uses the library bundle.
+			// Type-check against the source so tests can see internal types before a build.
+			// Unit and E2E tests run against the built library.
 			"postprocessing": ["../src/index.ts"]
 		}
 	}
