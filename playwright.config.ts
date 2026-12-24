@@ -1,15 +1,18 @@
 import { defineConfig } from "@playwright/test";
 
+const baseURL = "http://127.0.0.1:3000/test/e2e/pages/";
+
 export default defineConfig({
 	testDir: "./test/e2e",
+	tsconfig: "./tsconfig.json",
 	webServer: {
-		command: "python3 -m http.server 3000 --directory test/e2e/pages",
-		port: 3000
+		command: "python3 -m http.server 3000 --bind 127.0.0.1",
+		url: baseURL
 	},
 	use: {
 		browserName: "chromium",
 		channel: "chromium",
-		baseURL: "http://127.0.0.1:3000",
+		baseURL,
 		viewport: { width: 400, height: 225 },
 		deviceScaleFactor: 1
 	},

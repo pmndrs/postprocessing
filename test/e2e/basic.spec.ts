@@ -1,9 +1,15 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test("renders the canvas", async({ page }) => {
 
-	await page.goto("/basic.html");
-	const canvas = page.locator("#canvas");
-	await expect(canvas).toHaveScreenshot();
+	await page.goto("./");
+
+	await page.evaluate(async(url) => {
+
+		await import(url);
+
+	}, "./dist/basic.js");
+
+	await expect(page.locator("#canvas")).toHaveScreenshot();
 
 });
