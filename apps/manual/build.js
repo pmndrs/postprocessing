@@ -1,14 +1,15 @@
 import esbuild from "esbuild";
 import { glsl } from "esbuild-plugin-glsl";
-import { glob } from "node:fs/promises";
 
 const minify = process.argv.includes("-m");
 const external = ["three", "spatial-controls", "tweakpane", "@tweakpane/plugin-essentials"];
 const plugins = [glsl()];
 
 const manual = {
-	entryPoints: ["./assets/js/src/index.ts"]
-		.concat(await Array.fromAsync(glob("./assets/js/src/demos/*.ts"))),
+	entryPoints: [
+		"./assets/js/src/index.ts",
+		"./assets/js/src/demos/*.ts"
+	],
 	outdir: "./assets/js/dist",
 	logLevel: "info",
 	format: "iife",
@@ -20,7 +21,7 @@ const manual = {
 };
 
 const inline = {
-	entryPoints: await Array.fromAsync(glob("./assets/js/src/inline/*.ts")),
+	entryPoints: ["./assets/js/src/inline/*.ts"],
 	outdir: "./assets/js/dist/inline",
 	logLevel: "info",
 	format: "iife",

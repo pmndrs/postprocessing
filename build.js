@@ -1,7 +1,6 @@
 import pkg from "./package.json" with { type: "json" };
 import esbuild from "esbuild";
 import { glsl } from "esbuild-plugin-glsl";
-import { glob } from "node:fs/promises";
 
 const banner = `/**
  * ${pkg.name} v${pkg.version} build ${new Date().toDateString()}
@@ -11,7 +10,7 @@ const banner = `/**
  */`;
 
 const workers = {
-	entryPoints: await Array.fromAsync(glob("./src/**/worker.ts")),
+	entryPoints: ["./src/**/worker.ts"],
 	outExtension: { ".js": ".txt" },
 	outdir: "./temp",
 	logLevel: "info",
