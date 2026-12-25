@@ -1,3 +1,7 @@
 import { WebGLRenderer } from "three";
 
-console.log(WebGLRenderer);
+const canvas = document.querySelector<HTMLCanvasElement>("#canvas")!;
+const renderer = new WebGLRenderer({ canvas });
+renderer.setClearColor(0xffffff);
+renderer.clear();
+canvas.dataset.ready = "true";

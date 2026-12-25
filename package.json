@@ -67,7 +67,7 @@
 		"watch": "run-p watch:*",
 		"watch:js": "node build.js -w",
 		"watch:tsc": "tsc -p tsconfig.d.json --watch --preserveWatchOutput",
-		"build": "run-p build:*",
+		"build": "run-p build:js build:tsc build:doc && pnpm build:test",
 		"build:js": "node build.js",
 		"build:test": "node test/build.js",
 		"build:tsc": "tsc -p tsconfig.d.json",

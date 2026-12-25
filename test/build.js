@@ -1,3 +1,4 @@
+import { copyFile } from "node:fs/promises";
 import esbuild from "esbuild";
 
 const outdir = "./test/e2e/pages/dist";
@@ -19,3 +20,6 @@ await esbuild.build({
 	format: "esm",
 	bundle: true
 });
+
+// Stage the library bundle.
+await copyFile("./dist/index.js", `${libsDir}/postprocessing.js`);
