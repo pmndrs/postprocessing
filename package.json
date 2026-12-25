@@ -78,7 +78,7 @@
 		"test": "run-s test:*",
 		"test:unit": "node --test \"test/unit/**/*.ts\"",
 		"test:e2e": "playwright test",
-		"clean": "del-cli temp dist public test/e2e/pages/dist",
+		"clean": "del-cli temp dist public test/e2e/dist",
 		"deploy": "cpy llms.txt public/llms.txt",
 		"gzip": "gzipper c \"public\"",
 		"prepublishOnly": "run-s test"

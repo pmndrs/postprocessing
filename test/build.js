@@ -3,8 +3,8 @@ import esbuild from "esbuild";
 
 const testDir = "./test/e2e";
 const pagesDir = `${testDir}/pages`;
-const outdir = `${pagesDir}/dist`;
-const libsDir = `${outdir}/libs`;
+const distDir = `${testDir}/dist`;
+const libsDir = `${distDir}/libs`;
 
 await esbuild.build({
 	entryPoints: [`${testDir}/libs/*.ts`],
@@ -17,7 +17,7 @@ await esbuild.build({
 await esbuild.build({
 	entryPoints: [`${pagesDir}/**/*.page.ts`],
 	outbase: pagesDir,
-	outdir,
+	outdir: `${distDir}/pages`,
 	external: ["postprocessing", "three"],
 	logLevel: "info",
 	format: "esm",
