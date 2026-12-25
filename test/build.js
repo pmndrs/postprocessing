@@ -1,11 +1,13 @@
 import { copyFile } from "node:fs/promises";
 import esbuild from "esbuild";
 
-const outdir = "./test/e2e/pages/dist";
+const testDir = "./test/e2e";
+const pagesDir = `${testDir}/pages`;
+const outdir = `${pagesDir}/dist`;
 const libsDir = `${outdir}/libs`;
 
 await esbuild.build({
-	entryPoints: ["./test/e2e/libs/*.ts"],
+	entryPoints: [`${testDir}/libs/*.ts`],
 	outdir: libsDir,
 	logLevel: "info",
 	format: "esm",
@@ -13,7 +15,8 @@ await esbuild.build({
 });
 
 await esbuild.build({
-	entryPoints: ["./test/e2e/pages/*.ts"],
+	entryPoints: [`${pagesDir}/**/*.page.ts`],
+	outbase: pagesDir,
 	outdir,
 	external: ["postprocessing", "three"],
 	logLevel: "info",
