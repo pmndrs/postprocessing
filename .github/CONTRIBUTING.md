@@ -24,7 +24,8 @@ Add or update tests for changed functionality. During development, use the most 
 
 > [!NOTE]
 > `pnpm test` builds everything first. For standalone runs, use `pnpm build:js` before `pnpm test:unit` and
-> `pnpm build` before `pnpm test:e2e`. After editing only the E2E fixtures, rebuild them with `pnpm build:test`.
+> `pnpm build` before `pnpm test:e2e`. After editing E2E page scripts or shared browser dependencies, rebuild
+> them with `pnpm build:test`. The server reads HTML fixtures directly from `test/e2e/pages`.
 
 Manually verify affected demos or visual behaviour where practical.
 
