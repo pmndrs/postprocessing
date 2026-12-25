@@ -246,7 +246,21 @@ describe("FrameGraph", () => {
 				graph.output(missing);
 
 			},
-			{ name: "Error", message: /requires the input texture/i }
+			(error) => {
+
+				assert.ok(error instanceof AggregateError);
+				assert.match(error.message, /Frame graph validation failed/i);
+				assert.ok(
+					error.errors.some(cause => (
+						cause instanceof Error &&
+						/requires the input texture "missing"/i.test(cause.message)
+					)),
+					"Expected a validation error for the missing input texture"
+				);
+
+				return true;
+
+			}
 		);
 
 	});
