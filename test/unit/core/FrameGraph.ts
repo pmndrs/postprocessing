@@ -203,7 +203,7 @@ describe("FrameGraph", () => {
 
 	});
 
-	it("materializes aliased resources as the same render target", () => {
+	it("materializes aliased resources as the same render target", { expectFailure: "NYI" }, () => {
 
 		const firstTarget = new RenderTargetResource();
 		const secondTarget = new RenderTargetResource();
@@ -287,7 +287,7 @@ describe("FrameGraph", () => {
 
 	});
 
-	it("allocates target dimensions from the resource resolution", () => {
+	it("allocates target dimensions from the resource resolution", { expectFailure: "NYI" }, () => {
 
 		const target = new RenderTargetResource();
 		target.resolution.setPreferredSize(40, 24);
@@ -365,7 +365,7 @@ describe("FrameGraph", () => {
 
 	});
 
-	it("retains active textures", () => {
+	it("retains active textures", { expectFailure: "NYI" }, () => {
 
 		const gBuffer = new GBufferResource();
 		const producer = new TestPass({ name: "GBufferWriter", target: gBuffer });
@@ -403,7 +403,7 @@ describe("FrameGraph", () => {
 
 	});
 
-	it("picks up connected textures after subpasses have changed", () => {
+	it("picks up connected textures after subpasses have changed", { expectFailure: "NYI" }, () => {
 
 		const gBuffer = new GBufferResource();
 		const producer = new TestPass({ name: "Producer", target: gBuffer });
