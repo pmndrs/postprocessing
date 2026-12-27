@@ -211,7 +211,7 @@ export class OverrideMaterialManager {
 
 			const value = uniforms[key].value;
 
-			if(value.isRenderTargetTexture) {
+			if(value && value.isRenderTargetTexture) {
 
 				// Three logs warnings about cloning render target textures since r151.
 				uniforms[key].value = null;
