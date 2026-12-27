@@ -159,9 +159,10 @@ export class DepthPickingPass extends DepthCopyPass {
 
 			} else {
 
+				// Find the texel that contains the position. The upper edges belong to the last column and row.
 				const texelPosition = material.texelPosition;
-				x = Math.round(texelPosition.x * renderTarget.width);
-				y = Math.round(texelPosition.y * renderTarget.height);
+				x = Math.min(Math.floor(texelPosition.x * renderTarget.width), renderTarget.width - 1);
+				y = Math.min(Math.floor(texelPosition.y * renderTarget.height), renderTarget.height - 1);
 
 			}
 
