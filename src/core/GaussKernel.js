@@ -149,14 +149,15 @@ export class GaussKernel {
 		const weights = coefficients.slice(mid);
 		const offsets = [...Array(mid + 1).keys()]; // [0..mid+1]
 
-		const linearWeights = new Float64Array(Math.floor(offsets.length / 2));
+		const linearWeights = new Float64Array(Math.ceil(mid / 2) + 1);
 		const linearOffsets = new Float64Array(linearWeights.length);
 		linearWeights[0] = weights[0] / sum;
 
-		for(let i = 1, j = 1, l = offsets.length - 1; i < l; i += 2, ++j) {
+		for(let i = 1, j = 1; i <= mid; i += 2, ++j) {
 
-			const offset0 = offsets[i], offset1 = offsets[i + 1];
-			const weight0 = weights[i], weight1 = weights[i + 1];
+			const offset0 = i, offset1 = i + 1;
+			const weight0 = weights[i];
+			const weight1 = (i < mid) ? weights[i + 1] : 0.0; // The last sample may not have a partner.
 
 			const w = weight0 + weight1;
 			const o = (offset0 * weight0 + offset1 * weight1) / w;
