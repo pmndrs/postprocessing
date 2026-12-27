@@ -505,7 +505,7 @@ export class DepthOfFieldEffect extends Effect {
 		const w = resolution.width, h = resolution.height;
 
 		this.cocPass.setSize(width, height);
-		this.blurPass.setSize(width, height);
+		this.blurPass.resolution.copy(resolution);
 		this.maskPass.setSize(width, height);
 
 		// These buffers require full resolution to prevent color bleeding.
