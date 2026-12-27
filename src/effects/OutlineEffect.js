@@ -289,6 +289,7 @@ export class OutlineEffect extends Effect {
 
 		this.renderTargetMask.samples = value;
 		this.renderTargetMask.dispose();
+		this.forceUpdate = true;
 
 	}
 
@@ -797,6 +798,9 @@ export class OutlineEffect extends Effect {
 		this.depthPass.setSize(w, h);
 		this.renderTargetOutline.setSize(w, h);
 		this.outlinePass.fullscreenMaterial.setSize(w, h);
+
+		// The mask must be redrawn even if nothing is selected.
+		this.forceUpdate = true;
 
 	}
 
