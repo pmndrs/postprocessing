@@ -81,6 +81,28 @@ export class LookupTexture extends Data3DTexture {
 	}
 
 	/**
+	 * Copies the given texture.
+	 *
+	 * @param {Data3DTexture} source - A 3D texture.
+	 * @return {LookupTexture} This texture.
+	 */
+
+	copy(source) {
+
+		super.copy(source);
+
+		if(source instanceof LookupTexture) {
+
+			this.domainMin.copy(source.domainMin);
+			this.domainMax.copy(source.domainMax);
+
+		}
+
+		return this;
+
+	}
+
+	/**
 	 * Scales this LUT up to a given target size using tetrahedral interpolation.
 	 *
 	 * @param {Number} size - The target sidelength.
@@ -113,6 +135,8 @@ export class LookupTexture extends Data3DTexture {
 					lut.colorSpace = this.colorSpace;
 					lut.type = this.type;
 					lut.name = this.name;
+					lut.domainMin.copy(this.domainMin);
+					lut.domainMax.copy(this.domainMax);
 
 					URL.revokeObjectURL(workerURL);
 					resolve(lut);

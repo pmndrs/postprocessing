@@ -74,3 +74,41 @@ test.serial("preserves the color space when scaling up a LUT", async t => {
 	t.is(lut.colorSpace, SRGBColorSpace);
 
 });
+
+test("preserves the input domain when cloning a LUT", t => {
+
+	const lut = LookupTexture3D.createNeutral(2);
+	lut.domainMin.set(-1, -2, -3);
+	lut.domainMax.set(2, 3, 4);
+
+	const result = lut.clone();
+	t.deepEqual(result.domainMin.toArray(), [-1, -2, -3]);
+	t.deepEqual(result.domainMax.toArray(), [2, 3, 4]);
+	t.not(result.domainMin, lut.domainMin);
+
+});
+
+test.serial("preserves the input domain when scaling up a LUT", async t => {
+
+	const originalWorker = globalThis.Worker;
+	t.teardown(() => { globalThis.Worker = originalWorker; });
+
+	globalThis.Worker = class extends EventTarget {
+
+		postMessage({ data, size }) {
+
+			const result = TetrahedralUpscaler.expand(data, size);
+			this.dispatchEvent(new MessageEvent("message", { data: result }));
+
+		}
+
+	};
+
+	const lut = LookupTexture3D.createNeutral(2);
+	lut.domainMax.set(2, 3, 4);
+
+	const result = await lut.scaleUp(4, false);
+	t.deepEqual(result.domainMin.toArray(), [0, 0, 0]);
+	t.deepEqual(result.domainMax.toArray(), [2, 3, 4]);
+
+});
