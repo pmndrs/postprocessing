@@ -112,3 +112,21 @@ test.serial("preserves the input domain when scaling up a LUT", async t => {
 	t.deepEqual(result.domainMax.toArray(), [2, 3, 4]);
 
 });
+
+test("uses the nearest color when applying a LUT", t => {
+
+	const lut = LookupTexture3D.createNeutral(4);
+	const data = lut.image.data;
+
+	// Not on the grid: 0.4 is closest to 1/3, 0.6 to 2/3.
+	data.set([0.4, 0.6, 0.4], 0);
+
+	// Out of range.
+	data.set([1.5, -0.5, 1.0], 4);
+
+	lut.applyLUT(LookupTexture3D.createNeutral(4));
+
+	t.deepEqual(data.slice(0, 3), new Float32Array([1 / 3, 2 / 3, 1 / 3]));
+	t.deepEqual(data.slice(4, 7), new Float32Array([1, 0, 1]));
+
+});

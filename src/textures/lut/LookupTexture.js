@@ -197,10 +197,11 @@ export class LookupTexture extends Data3DTexture {
 			for(let i = 0, l = size ** 3; i < l; ++i) {
 
 				const i4 = i * 4;
-				const r = data0[i4 + 0] * s;
-				const g = data0[i4 + 1] * s;
-				const b = data0[i4 + 2] * s;
-				const iRGB = Math.round(r + g * size + b * sizeSq) * 4;
+				// Find the nearest grid point. Colors outside of the grid use its border.
+				const r = Math.round(Math.min(Math.max(data0[i4 + 0], 0.0), 1.0) * s);
+				const g = Math.round(Math.min(Math.max(data0[i4 + 1], 0.0), 1.0) * s);
+				const b = Math.round(Math.min(Math.max(data0[i4 + 2], 0.0), 1.0) * s);
+				const iRGB = (r + g * size + b * sizeSq) * 4;
 
 				data0[i4 + 0] = data1[iRGB + 0];
 				data0[i4 + 1] = data1[iRGB + 1];
