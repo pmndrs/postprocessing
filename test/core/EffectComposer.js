@@ -1,6 +1,15 @@
 import test from "ava";
 import { DepthTexture, SRGBColorSpace } from "three";
-import { BlendFunction, DepthEffect, EffectComposer, EffectPass, ShaderPass } from "postprocessing";
+import {
+	BlendFunction,
+	ClearMaskPass,
+	CopyMaterial,
+	DepthEffect,
+	EffectComposer,
+	EffectPass,
+	MaskPass,
+	ShaderPass
+} from "postprocessing";
 
 function createRenderer() {
 
@@ -85,6 +94,46 @@ test("does not replace a custom depth texture", t => {
 
 	t.false(effectPass.needsDepthTexture);
 	t.is(effectPass.getDepthTexture(), depthTexture);
+
+	composer.dispose();
+
+});
+
+test("copies the pixels outside of a mask to the output buffer", t => {
+
+	const NOTEQUAL = 517;
+	const draws = [];
+	let renderTarget = null;
+	let stencilFunc = null;
+
+	const noop = () => {};
+	const buffer = { setMask: noop, setLocked: noop };
+	const stencil = { ...buffer, setTest: noop, setOp: noop, setClear: noop, setFunc: (func) => (stencilFunc = func) };
+
+	const renderer = {
+		...createRenderer(),
+		state: { buffers: { color: buffer, depth: buffer, stencil } },
+		clear: noop,
+		getClearAlpha: () => 1,
+		getContext: () => ({ NOTEQUAL, getContextAttributes: () => ({ alpha: false }) }),
+		setRenderTarget: (value) => (renderTarget = value),
+		render: (scene) => draws.push({ scene, renderTarget, stencilFunc })
+	};
+
+	const composer = new EffectComposer(renderer, { stencilBuffer: true });
+	const { inputBuffer, outputBuffer } = composer;
+
+	composer.addPass(new MaskPass(null, null));
+	composer.addPass(new ShaderPass(new CopyMaterial()));
+	composer.addPass(new ClearMaskPass());
+	composer.addPass(new ShaderPass(new CopyMaterial()));
+	composer.render(0);
+
+	const copies = draws.filter((x) => x.stencilFunc === NOTEQUAL);
+
+	t.is(copies.length, 1);
+	t.is(copies[0].renderTarget, outputBuffer);
+	t.is(copies[0].scene.children[0].material.inputBuffer, inputBuffer.texture);
 
 	composer.dispose();
 
