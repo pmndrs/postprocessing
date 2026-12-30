@@ -1,5 +1,5 @@
 import test from "ava";
-import { DepthTexture, SRGBColorSpace } from "three";
+import { DepthTexture, HalfFloatType, SRGBColorSpace } from "three";
 import {
 	BlendFunction,
 	ClearMaskPass,
@@ -99,7 +99,7 @@ test("does not replace a custom depth texture", t => {
 
 });
 
-test("copies the pixels outside of a mask to the output buffer", t => {
+test("copies the pixels outside of a mask to the half-float output buffer", t => {
 
 	const NOTEQUAL = 517;
 	const draws = [];
@@ -120,7 +120,7 @@ test("copies the pixels outside of a mask to the output buffer", t => {
 		render: (scene) => draws.push({ scene, renderTarget, stencilFunc })
 	};
 
-	const composer = new EffectComposer(renderer, { stencilBuffer: true });
+	const composer = new EffectComposer(renderer, { stencilBuffer: true, frameBufferType: HalfFloatType });
 	const { inputBuffer, outputBuffer } = composer;
 
 	composer.addPass(new MaskPass(null, null));
@@ -133,7 +133,9 @@ test("copies the pixels outside of a mask to the output buffer", t => {
 
 	t.is(copies.length, 1);
 	t.is(copies[0].renderTarget, outputBuffer);
-	t.is(copies[0].scene.children[0].material.inputBuffer, inputBuffer.texture);
+	const material = copies[0].scene.children[0].material;
+	t.is(material.inputBuffer, inputBuffer.texture);
+	t.is(material.defines.FRAMEBUFFER_PRECISION_HIGH, "1");
 
 	composer.dispose();
 

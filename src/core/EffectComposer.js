@@ -236,6 +236,7 @@ export class EffectComposer {
 
 			renderer.autoClear = false;
 			this.setSize(size.width, size.height);
+			this.copyPass.initialize(renderer, alpha, frameBufferType);
 
 			for(const pass of this.passes) {
 
