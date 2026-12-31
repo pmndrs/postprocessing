@@ -1,9 +1,7 @@
 import { Texture, Uniform } from "three";
-import { orthographicDepthToViewZ, viewZToOrthographicDepth } from "../utils/functions/camera.js";
 import { FullscreenMaterial } from "./FullscreenMaterial.js";
 
 import fragmentShader from "./shaders/convolution.box.frag";
-import vertexShader from "./shaders/convolution.box.vert";
 
 /**
  * Box blur material options.
@@ -15,6 +13,8 @@ export interface BoxBlurMaterialOptions {
 
 	/**
 	 * Indicates whether bilateral filtering is enabled.
+	 *
+	 * @defaultValue false
 	 */
 
 	bilateral?: boolean;
@@ -22,9 +22,7 @@ export interface BoxBlurMaterialOptions {
 	/**
 	 * The kernel size.
 	 *
-	 * - Must be an odd number
-	 * - Kernel size `3` and `5` use optimized code paths
-	 *
+	 * @remarks Must be an odd number.
 	 * @defaultValue 5
 	 */
 
@@ -51,34 +49,16 @@ export class BoxBlurMaterial extends FullscreenMaterial implements BoxBlurMateri
 		super({
 			name: "BoxBlurMaterial",
 			fragmentShader,
-			vertexShader,
-			defines: {
-				DISTANCE_THRESHOLD: 0.1
-			},
 			uniforms: {
 				depthBuffer: new Uniform(null),
 				normalDepthBuffer: new Uniform(null),
-				scale: new Uniform(1.0)
+				scale: new Uniform(1.0),
+				distanceThreshold: new Uniform(0.1)
 			}
 		});
 
 		this.bilateral = bilateral;
 		this.kernelSize = kernelSize;
-		this.maxVaryingVectors = 8;
-
-	}
-
-	/**
-	 * The maximum amount of varying vectors.
-	 *
-	 * Should be synced with `renderer.capabilities.maxVaryings`.
-	 *
-	 * @defaultValue 8
-	 */
-
-	set maxVaryingVectors(value: number) {
-
-		this.defines.MAX_VARYING_VECTORS = value;
 
 	}
 
@@ -98,9 +78,7 @@ export class BoxBlurMaterial extends FullscreenMaterial implements BoxBlurMateri
 
 		this.defines.KERNEL_SIZE = value;
 		this.defines.KERNEL_SIZE_HALF = Math.floor(value / 2);
-		this.defines.KERNEL_SIZE_SQ = (value ** 2);
-		this.defines.KERNEL_SIZE_SQ_HALF = Math.floor(value ** 2 / 2);
-		this.defines.INV_KERNEL_SIZE_SQ = (1 / value ** 2);
+		this.defines.INV_KERNEL_SIZE_SQ = (1 / value ** 2).toFixed(9);
 		this.needsUpdate = true;
 
 	}
@@ -132,10 +110,10 @@ export class BoxBlurMaterial extends FullscreenMaterial implements BoxBlurMateri
 	}
 
 	/**
-	 * A combined normal-depth buffer. Overrides {@link depthBuffer} if set.
+	 * A combined normal-depth buffer. Set to `null` to use {@link depthBuffer} instead.
 	 */
 
-	set normalDepthBuffer(value: Texture) {
+	set normalDepthBuffer(value: Texture | null) {
 
 		this.uniforms.normalDepthBuffer.value = value;
 
@@ -161,7 +139,7 @@ export class BoxBlurMaterial extends FullscreenMaterial implements BoxBlurMateri
 
 	set bilateral(value: boolean) {
 
-		if(value !== null) {
+		if(value) {
 
 			this.defines.BILATERAL = true;
 
@@ -176,20 +154,21 @@ export class BoxBlurMaterial extends FullscreenMaterial implements BoxBlurMateri
 	}
 
 	/**
-	 * The bilateral filter distance threshold in world units.
+	 * The maximum difference in camera-space Z between the center and a neighboring sample, in world units.
+	 *
+	 * @remarks Negative distances are treated as zero.
+	 * @defaultValue 0.1
 	 */
 
 	get worldDistanceThreshold(): number {
 
-		return -orthographicDepthToViewZ(this.defines.DISTANCE_THRESHOLD as number, this.near, this.far);
+		return this.uniforms.distanceThreshold.value as number;
 
 	}
 
 	set worldDistanceThreshold(value: number) {
 
-		const threshold = viewZToOrthographicDepth(-value, this.near, this.far);
-		this.defines.DISTANCE_THRESHOLD = threshold;
-		this.needsUpdate = true;
+		this.uniforms.distanceThreshold.value = Math.max(value, 0.0);
 
 	}
 
