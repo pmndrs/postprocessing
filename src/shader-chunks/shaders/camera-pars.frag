@@ -28,7 +28,13 @@ uniform vec3 cameraParams;
 
 vec3 getViewPosition(const in vec2 screenPosition, const in float depth, const in float viewZ) {
 
-	vec4 clipPosition = vec4(vec3(screenPosition, depth) * 2.0 - 1.0, 1.0);
+	vec4 clipPosition = vec4(screenPosition * 2.0 - 1.0, depth, 1.0);
+
+	#ifndef USE_REVERSED_DEPTH_BUFFER
+
+		clipPosition.z = depth * 2.0 - 1.0;
+
+	#endif
 
 	// Unoptimized version:
 	// vec4 viewPosition = projectionMatrixInverse * clipPosition;
