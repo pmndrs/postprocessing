@@ -38,4 +38,5 @@ export * from "./VignetteEffect.js";
 /**
  * @deprecated Renamed to LUT3DEffect.
  */
+
 export { LUT3DEffect as LUTEffect } from "./LUT3DEffect.js";

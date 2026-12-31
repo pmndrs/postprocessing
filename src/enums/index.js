@@ -18,4 +18,5 @@ export * from "./WebGLExtension.js";
 /**
  * @deprecated Renamed to EffectShaderSection.
  */
+
 export { EffectShaderSection as Section } from "./EffectShaderSection.js";

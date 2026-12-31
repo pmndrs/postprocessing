@@ -25,14 +25,17 @@ export * from "./UpsamplingMaterial.js";
 /**
  * @deprecated Renamed to KawaseBlurMaterial.
  */
+
 export { KawaseBlurMaterial as ConvolutionMaterial } from "./KawaseBlurMaterial.js";
 
 /**
  * @deprecated Renamed to EdgeDetectionMaterial.
  */
+
 export { EdgeDetectionMaterial as ColorEdgesMaterial } from "./EdgeDetectionMaterial.js";
 
 /**
  * @deprecated Renamed to OutlineMaterial.
  */
+
 export { OutlineMaterial as OutlineEdgesMaterial } from "./OutlineMaterial.js";

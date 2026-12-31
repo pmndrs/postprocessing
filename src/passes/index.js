@@ -23,14 +23,17 @@ export * from "./TiltShiftBlurPass.js";
 /**
  * @deprecated Renamed to CopyPass.
  */
+
 export { CopyPass as SavePass } from "./CopyPass.js";
 
 /**
  * @deprecated Renamed to DepthCopyPass.
  */
+
 export { DepthCopyPass as DepthSavePass } from "./DepthCopyPass.js";
 
 /**
  * @deprecated Renamed to KawaseBlurPass.
  */
+
 export { KawaseBlurPass as BlurPass } from "./KawaseBlurPass.js";
