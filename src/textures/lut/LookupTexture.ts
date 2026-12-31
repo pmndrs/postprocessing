@@ -21,6 +21,30 @@ import workerProgram from "temp/lut/worker.txt";
 const c = new Color();
 
 /**
+ * Creates independent input domain bounds, using the default domain when no bounds are provided.
+ *
+ * @param texture - The texture to copy the bounds from.
+ * @return The input domain bounds.
+ */
+
+function createDomainBounds(texture?: Texture): LUTDomainBounds {
+
+	const source = texture?.userData as Partial<LUTDomainBounds> | undefined;
+	const domainMin = new Vector3(0, 0, 0);
+	const domainMax = new Vector3(1, 1, 1);
+
+	if(source?.domainMin !== undefined && source.domainMax !== undefined) {
+
+		domainMin.copy(source.domainMin);
+		domainMax.copy(source.domainMax);
+
+	}
+
+	return { domainMin, domainMax };
+
+}
+
+/**
  * A 3D lookup texture (LUT).
  *
  * @category Textures
@@ -44,10 +68,24 @@ export class LookupTexture extends Data3DTexture {
 		this.unpackAlignment = 1;
 		this.needsUpdate = true;
 
-		this.userData = {
-			domainMin: new Vector3(0, 0, 0),
-			domainMax: new Vector3(1, 1, 1)
-		};
+		this.userData = createDomainBounds();
+
+	}
+
+	/**
+	 * Copies the given texture and its input domain.
+	 *
+	 * @param source - The 3D texture to copy.
+	 * @return This texture.
+	 */
+
+	override copy(source: Data3DTexture): this {
+
+		const domainBounds = createDomainBounds(source);
+		super.copy(source);
+		Object.assign(this.userData, domainBounds);
+
+		return this;
 
 	}
 
@@ -80,7 +118,7 @@ export class LookupTexture extends Data3DTexture {
 				lut.colorSpace = this.colorSpace;
 				lut.type = this.type;
 				lut.name = this.name;
-				lut.userData = this.userData;
+				lut.userData = { ...this.userData, ...createDomainBounds(this) };
 
 				URL.revokeObjectURL(workerURL);
 				resolve(lut);
@@ -316,8 +354,7 @@ export class LookupTexture extends Data3DTexture {
 	/**
 	 * Converts this LUT into a 2D data texture.
 	 *
-	 * Custom {@link LUTDomainBounds} are stored as `userData.domainBounds`.
-	 *
+	 * @remarks Custom {@link LUTDomainBounds} are stored in `userData`.
 	 * @return The texture.
 	 */
 
@@ -367,13 +404,13 @@ export class LookupTexture extends Data3DTexture {
 
 	static from(texture: Texture): LookupTexture {
 
-		const image = texture.image as ImageData;
+		const image = texture.image as ImageData | Data3DTexture["image"];
 		const { width, height } = image;
 		const size = Math.min(width, height);
 
-		let data: Uint8Array<ArrayBuffer> | Uint8ClampedArray<ArrayBuffer>;
+		let data: TypedArray | null;
 
-		if(image instanceof Image) {
+		if(typeof Image !== "undefined" && image instanceof Image) {
 
 			// Convert the image into RGBA Uint8 data.
 			const rawImageData = RawImageData.from(image);
@@ -417,7 +454,7 @@ export class LookupTexture extends Data3DTexture {
 
 		} else {
 
-			data = image.data.slice();
+			data = image.data?.slice() ?? null;
 
 		}
 
@@ -426,15 +463,7 @@ export class LookupTexture extends Data3DTexture {
 		lut.type = texture.type;
 		lut.name = texture.name;
 
-		const domainDataSrc = (texture.userData ?? {}) as LUTDomainBounds;
-		const domainDataDst = lut.userData as LUTDomainBounds;
-
-		if(domainDataSrc.domainMin !== undefined && domainDataSrc.domainMax !== undefined) {
-
-			domainDataDst.domainMin.copy(domainDataSrc.domainMin);
-			domainDataDst.domainMax.copy(domainDataSrc.domainMax);
-
-		}
+		lut.userData = createDomainBounds(texture);
 
 		return lut;
 
