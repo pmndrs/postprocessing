@@ -1,5 +1,5 @@
-import type { OrthographicCamera, PerspectiveCamera } from "three";
-import { Vector2, Vector3 } from "three";
+import type { OrthographicCamera, PerspectiveCamera, WebGLRenderTarget } from "three";
+import { MathUtils, Vector2, Vector3 } from "three";
 import { DepthCopyMode } from "../enums/DepthCopyMode.js";
 import { DepthCopyPass } from "./DepthCopyPass.js";
 
@@ -30,7 +30,6 @@ export class DepthPickingPass extends DepthCopyPass {
 		super();
 
 		this.name = "DepthPickingPass";
-		this.fullscreenMaterial.mode = mode;
 		this.callback = null;
 		this.mode = mode;
 
@@ -39,15 +38,15 @@ export class DepthPickingPass extends DepthCopyPass {
 	/**
 	 * Reads depth at a specific texture position.
 	 *
+	 * @param renderTarget - The target that holds the copied depth.
 	 * @param x - The X-coordinate.
-	 * @param x - The Y-coordinate.
+	 * @param y - The Y-coordinate.
 	 * @return The depth value.
 	 */
 
-	private readDepthAt(x: number, y: number): number {
+	private readDepthAt(renderTarget: Readonly<WebGLRenderTarget> | null, x: number, y: number): number {
 
 		const renderer = this.renderer;
-		const renderTarget = this.out.defaultBuffer?.value ?? null;
 
 		if(renderer === null || renderTarget === null) {
 
@@ -88,6 +87,9 @@ export class DepthPickingPass extends DepthCopyPass {
 	 * If the mode is set to {@link DepthCopyMode.SINGLE}, only one depth value can be picked per frame. Calling this
 	 * method multiple times per frame will then overwrite the picking coordinates. Unresolved promises will be abandoned.
 	 *
+	 * In {@link DepthCopyMode.FULL} mode, the promise resolves immediately with the copied depth, or `0` if the renderer
+	 * or render target is unavailable. Coordinates at or beyond the viewport edges are clamped to the edge texels.
+	 *
 	 * @param ndc - Normalized device coordinates. Only X and Y are relevant.
 	 * @return A promise that returns the depth.
 	 * @example
@@ -102,39 +104,36 @@ export class DepthPickingPass extends DepthCopyPass {
 	 * const worldPosition = ndc.unproject(camera);
 	 */
 
-	readDepth(ndc: Vector2 | Vector3): Promise<number> {
+	async readDepth(ndc: Vector2 | Vector3): Promise<number> {
 
-		this.fullscreenMaterial.texelPosition.set(ndc.x * 0.5 + 0.5, ndc.y * 0.5 + 0.5);
+		const texelPosition = this.fullscreenMaterial.texelPosition;
+		texelPosition.set(ndc.x * 0.5 + 0.5, ndc.y * 0.5 + 0.5);
 
-		return new Promise((resolve) => {
+		if(this.mode === DepthCopyMode.SINGLE) {
 
-			if(this.fullscreenMaterial.mode === DepthCopyMode.SINGLE) {
+			// The specific depth value needs to be copied before it can be read.
+			return new Promise((resolve) => { this.callback = resolve; });
 
-				// The specific depth value needs to be copied before it can be read.
-				this.callback = resolve;
-				return;
+		}
 
-			}
+		const renderTarget = this.texture.renderTarget?.value ?? null;
 
-			// The depth values from the current or last frame are already available.
-			const renderTarget = this.out.defaultBuffer?.value ?? null;
+		if(renderTarget === null) {
 
-			if(renderTarget !== null) {
+			return 0.0;
 
-				const texelPosition = this.fullscreenMaterial.texelPosition;
-				const x = Math.round(texelPosition.x * renderTarget.width);
-				const y = Math.round(texelPosition.y * renderTarget.height);
-				resolve(this.readDepthAt(x, y));
+		}
 
-			}
-
-		});
+		// Find the containing texel and keep the far edges inside the render target.
+		const x = MathUtils.clamp(Math.floor(texelPosition.x * renderTarget.width), 0, renderTarget.width - 1);
+		const y = MathUtils.clamp(Math.floor(texelPosition.y * renderTarget.height), 0, renderTarget.height - 1);
+		return this.readDepthAt(renderTarget, x, y);
 
 	}
 
 	override render(): void {
 
-		if(this.fullscreenMaterial.mode === DepthCopyMode.FULL) {
+		if(this.mode === DepthCopyMode.FULL) {
 
 			// Always update the full depth buffer.
 			super.render();
@@ -144,7 +143,7 @@ export class DepthPickingPass extends DepthCopyPass {
 			// Copy a specific depth value on demand.
 			super.render();
 
-			this.callback(this.readDepthAt(0, 0));
+			this.callback(this.readDepthAt(this.texture.renderTarget?.value ?? null, 0, 0));
 			this.callback = null;
 
 		}
