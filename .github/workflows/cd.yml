@@ -22,21 +22,16 @@ jobs:
           cache: false
       - name: Build and test
         run: pnpm test
-      - name: Publish package
+      - name: Publish
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: bash .github/scripts/publish.sh "$RELEASE_TAG" "$PRERELEASE"
+      - name: Stage artifacts
         run: |
-          package=$(node -p 'require("./package.json").name')
-          version=$(node -p 'require("./package.json").version')
-          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v${version}" ]]; then
-            echo "::error::Release tag must match package.json (expected v${version})."
-            exit 1
-          fi
-          if pnpm view "$package@$version" version >/dev/null 2>&1; then
-            echo "::notice::$package@$version is already published, skipping."
-          else
-            pnpm publish --ignore-scripts --provenance
-          fi
-      - name: Deploy pages
-        run: pnpm run deploy
+          pnpm run stage
+          pnpm run gzip
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
           branch: gh-pages
