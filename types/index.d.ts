@@ -8963,7 +8963,9 @@ export class LookupTexture extends Data3DTexture {
 	 */
 	scaleUp(size: number, transferData?: boolean): Promise<LookupTexture>;
 	/**
-	 * Applies the given LUT to this one.
+	 * Applies the given LUT to this one using trilinear interpolation.
+	 *
+	 * RGB values are clamped to [0, 1] before sampling.
 	 *
 	 * @param {LookupTexture} lut - A LUT. Must have the same dimensions, type and format as this LUT.
 	 * @return {LookupTexture} This texture.
