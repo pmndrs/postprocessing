@@ -267,7 +267,7 @@ export class LookupTexture extends Data3DTexture {
 
 			for(let i = 0, l = floatData.length; i < l; ++i) {
 
-				uint8Data[i] = floatData[i] * 255 + 0.5;
+				uint8Data[i] = MathUtils.clamp(floatData[i], 0.0, 1.0) * 255 + 0.5;
 
 			}
 
