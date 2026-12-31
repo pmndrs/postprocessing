@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { LookupTexture, type LUTDomainBounds } from "postprocessing";
-import { Data3DTexture, SRGBColorSpace } from "three";
+import { Data3DTexture, SRGBColorSpace, UnsignedByteType } from "three";
 
 describe("LookupTexture", () => {
 
@@ -23,6 +23,16 @@ describe("LookupTexture", () => {
 
 		assert.equal(result.colorSpace, SRGBColorSpace);
 		assert.equal(texture.colorSpace, SRGBColorSpace);
+
+	});
+
+	it("clamps out-of-range values and rounds in-range values when converting to bytes", () => {
+
+		const lut = new LookupTexture(new Float32Array([-0.5, 1.5, 0.5, 1]), 1);
+
+		assert.equal(lut.convertToUint8(), lut);
+		assert.equal(lut.type, UnsignedByteType);
+		assert.deepEqual(lut.image.data, new Uint8Array([0, 255, 128, 255]));
 
 	});
 
