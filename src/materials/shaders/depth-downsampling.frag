@@ -1,7 +1,5 @@
 #include <pp_default_output_pars_fragment>
 #include <pp_depth_buffer_pars_fragment>
-#include <pp_depth_utils_pars_fragment>
-#include <packing>
 
 #ifdef DOWNSAMPLE_NORMALS
 
@@ -92,12 +90,12 @@ int findBestDepth(const in float samples[4]) {
 
 void main() {
 
-	// Gather depth samples in a 2x2 neighborhood.
+	// Keep the source encoding in the packed output so consumers can decode it.
 	float d[4];
-	d[0] = readDepth(vUv0);
-	d[1] = readDepth(vUv1);
-	d[2] = readDepth(vUv2);
-	d[3] = readDepth(vUv3);
+	d[0] = texture(depthBuffer, vUv0).r;
+	d[1] = texture(depthBuffer, vUv1).r;
+	d[2] = texture(depthBuffer, vUv2).r;
+	d[3] = texture(depthBuffer, vUv3).r;
 
 	int index = findBestDepth(d);
 
