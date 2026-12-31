@@ -71,3 +71,18 @@ test("passes request errors to the error callback", async t => {
 	t.true(error instanceof Error);
 
 });
+
+test("parses input domains with negative values and exponents", t => {
+
+	const samples = Array(8).fill("0 0 0").join("\n");
+	const lut = new LUTCubeLoader().parse([
+		"LUT_3D_SIZE 2",
+		"DOMAIN_MIN -0.5 -0.25 -1e-1",
+		"DOMAIN_MAX 1.5 2 1.6e+1",
+		samples
+	].join("\n"));
+
+	t.deepEqual(lut.domainMin.toArray(), [-0.5, -0.25, -0.1]);
+	t.deepEqual(lut.domainMax.toArray(), [1.5, 2, 16]);
+
+});
