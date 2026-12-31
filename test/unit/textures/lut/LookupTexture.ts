@@ -1,12 +1,83 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { LookupTexture } from "postprocessing";
+import { LookupTexture, type LUTDomainBounds } from "postprocessing";
+import { Data3DTexture, SRGBColorSpace } from "three";
 
 describe("LookupTexture", () => {
 
 	it("can be instantiated", () => {
 
 		assert.doesNotThrow(() => new LookupTexture(null, 1));
+
+	});
+
+	it("preserves color space when flattening and recreating a LUT", () => {
+
+		const lut = LookupTexture.createNeutral(2).convertLinearToSRGB().convertToUint8();
+		const texture = lut.toDataTexture();
+
+		assert.equal(texture.colorSpace, SRGBColorSpace);
+		assert.equal(lut.colorSpace, SRGBColorSpace);
+
+		const result = LookupTexture.from(texture);
+
+		assert.equal(result.colorSpace, SRGBColorSpace);
+		assert.equal(texture.colorSpace, SRGBColorSpace);
+
+	});
+
+	it("clones the input domain and pixel data", () => {
+
+		const lut = LookupTexture.createNeutral(2);
+		const { domainMin, domainMax } = lut.userData as LUTDomainBounds;
+		domainMin.set(-1, -2, -3);
+		domainMax.set(2, 3, 4);
+
+		const result = lut.clone();
+		const bounds = result.userData as LUTDomainBounds;
+
+		assert.deepEqual(bounds.domainMin.toArray(), [-1, -2, -3]);
+		assert.deepEqual(bounds.domainMax.toArray(), [2, 3, 4]);
+		assert.notStrictEqual(bounds.domainMin, domainMin);
+		assert.notStrictEqual(bounds.domainMax, domainMax);
+		assert.deepEqual(result.image.data, lut.image.data);
+		assert.notStrictEqual(result.image.data, lut.image.data);
+
+	});
+
+	it("can clone a LUT without pixel data", () => {
+
+		const result = new LookupTexture(null, 2).clone();
+
+		assert.equal(result.image.data, null);
+		assert.equal(result.image.width, 2);
+
+	});
+
+	it("preserves the input domain as independent vectors when copying a LUT", () => {
+
+		const lut = LookupTexture.createNeutral(2);
+		const { domainMin, domainMax } = lut.userData as LUTDomainBounds;
+		domainMin.set(-1, -2, -3);
+		domainMax.set(2, 3, 4);
+
+		const result = new LookupTexture(null, 2).copy(lut);
+		const bounds = result.userData as LUTDomainBounds;
+
+		assert.deepEqual(bounds.domainMin.toArray(), [-1, -2, -3]);
+		assert.deepEqual(bounds.domainMax.toArray(), [2, 3, 4]);
+		assert.notStrictEqual(bounds.domainMin, domainMin);
+		assert.notStrictEqual(bounds.domainMax, domainMax);
+
+	});
+
+	it("uses the default input domain when copying a texture without bounds", () => {
+
+		const result = new LookupTexture(null, 2).copy(new Data3DTexture());
+		const bounds = result.userData as LUTDomainBounds;
+
+		assert.deepEqual(bounds.domainMin.toArray(), [0, 0, 0]);
+		assert.deepEqual(bounds.domainMax.toArray(), [1, 1, 1]);
 
 	});
 
