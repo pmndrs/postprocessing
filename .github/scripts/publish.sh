@@ -3,8 +3,8 @@ set -euo pipefail
 
 tag=${1:?Usage: publish.sh v<version> [prerelease]}
 prerelease=${2:-false}
-
 version=$(node -p 'require("./package.json").version')
+
 if [[ "$tag" != "v$version" ]]; then
 	echo "::error::Release tag must match package.json (expected v$version)."
 	exit 1
