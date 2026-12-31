@@ -38,6 +38,7 @@ Follow [CONTRIBUTING.md](.github/CONTRIBUTING.md) for the development workflow.
 ## Verification
 
 - Reuse existing tests where they cover the change. Add focused cases for affected behavior that lacks coverage.
+- Use `*.page.ts` scripts with static imports for browser-side test code. Keep navigation and assertions in specs.
 - Use focused checks and their build steps from the [testing guide](.github/CONTRIBUTING.md#testing) during development.
 - Run `pnpm test` before considering library or test changes complete.
 - If a check fails and the cause is unclear, compare against the baseline (`HEAD` for uncommitted changes).
