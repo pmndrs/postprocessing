@@ -1,4 +1,5 @@
 #include <common>
+#include <packing>
 #include <pp_camera_pars_fragment>
 #include <pp_default_output_pars_fragment>
 #include <pp_depth_buffer_pars_fragment>
@@ -12,7 +13,7 @@ in vec2 vUv;
 
 void main() {
 
-	float depth = readDepth(vUv);
+	float depth = readDepth(depthBuffer, vUv);
 	vec3 viewPosition = getViewPosition(vUv, depth);
 	float distance = getDistance(viewPosition);
 
