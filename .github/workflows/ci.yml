@@ -17,5 +17,7 @@ jobs:
         with:
           runtime: node@26
           cache: true
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps --no-shell chromium
       - name: Build and test
         run: pnpm -r test

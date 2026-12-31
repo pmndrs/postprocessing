@@ -30,7 +30,7 @@ jobs:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
           PRERELEASE: ${{ github.event.release.prerelease }}
         run: bash .github/scripts/publish.sh "$RELEASE_TAG" "$PRERELEASE"
-      - name: Stage docs and demos
+      - name: Stage artifacts
         run: |
           pnpm run -r stage
           pnpm run gzip
