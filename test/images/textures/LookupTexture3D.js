@@ -112,3 +112,52 @@ test.serial("preserves the input domain when scaling up a LUT", async t => {
 	t.deepEqual(result.domainMax.toArray(), [2, 3, 4]);
 
 });
+
+test("preserves off-grid colors and clamps out-of-range colors when applying a neutral LUT", t => {
+
+	const lut = LookupTexture3D.createNeutral(4);
+	const data = lut.image.data;
+
+	data.set([0.4, 0.6, 0.4], 0);
+	data.set([1.5, -0.5, 0.4], 4);
+
+	lut.applyLUT(LookupTexture3D.createNeutral(4));
+
+	t.deepEqual(data.slice(0, 3), new Float32Array([0.4, 0.6, 0.4]));
+	t.deepEqual(data.slice(4, 7), new Float32Array([1, 0, 0.4]));
+
+});
+
+test("applies trilinear weights to RGB and preserves alpha", t => {
+
+	const lut = LookupTexture3D.createNeutral(2);
+	lut.image.data.set([0.25, 0.5, 0.75, 0.625]);
+
+	// Grid samples of the functions r * g, g * b and r * g * b.
+	const grade = new LookupTexture3D(new Float32Array([
+		0, 0, 0, 1, 0, 0, 0, 1,
+		0, 0, 0, 1, 1, 0, 0, 1,
+		0, 0, 0, 1, 0, 0, 0, 1,
+		0, 1, 0, 1, 1, 1, 1, 1
+	]), 2);
+
+	lut.applyLUT(grade);
+
+	t.deepEqual(lut.image.data.slice(0, 4), new Float32Array([0.125, 0.375, 0.09375, 0.625]));
+
+});
+
+test("samples the original colors when applying a LUT to itself", t => {
+
+	const lut = LookupTexture3D.createNeutral(2);
+	const data = lut.image.data;
+	data.set([0.25, 0.5, 0.75], 0);
+	data.set([0.5, 0.25, 0.125], 4);
+
+	const separate = new LookupTexture3D(data.slice(), 2);
+	separate.applyLUT(lut);
+	lut.applyLUT(lut);
+
+	t.deepEqual(data, separate.image.data);
+
+});
