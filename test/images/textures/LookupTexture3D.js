@@ -75,6 +75,16 @@ test.serial("preserves the color space when scaling up a LUT", async t => {
 
 });
 
+test("clamps values outside of the unit range when converting to uint8", t => {
+
+	const lut = LookupTexture3D.createNeutral(2);
+	lut.image.data.set([-0.01, 0.5, 1.01, 1.0]);
+	lut.convertToUint8();
+
+	t.deepEqual([...lut.image.data.slice(0, 4)], [0, 128, 255, 255]);
+
+});
+
 test("preserves the input domain when cloning a LUT", t => {
 
 	const lut = LookupTexture3D.createNeutral(2);
