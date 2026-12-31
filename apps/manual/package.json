@@ -53,7 +53,7 @@
 		"test": "run-p test:*",
 		"test:unit": "node --test \"assets/js/test/**/*.ts\"",
 		"clean": "del-cli public resources \"assets/**/dist\" static/pagefind",
-		"deploy": "run-s postcss hugo pagefind move",
+		"stage": "run-s postcss hugo pagefind move",
 		"hugo": "hugo --minify",
 		"hugo:dev": "hugo -e development",
 		"pagefind": "pagefind --site public/manual --output-path public/manual/pagefind",
