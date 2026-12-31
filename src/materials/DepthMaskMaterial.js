@@ -168,7 +168,7 @@ export class DepthMaskMaterial extends ShaderMaterial {
 
 	get keepFar() {
 
-		return this.maxDepthStrategy;
+		return (this.maxDepthStrategy === DepthTestStrategy.KEEP_MAX_DEPTH);
 
 	}
 

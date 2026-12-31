@@ -195,7 +195,8 @@ export class BoxBlurPass extends Pass {
 
 			if(frameBufferType !== UnsignedByteType) {
 
-				this.fullscreenMaterial.defines.FRAMEBUFFER_PRECISION_HIGH = "1";
+				this.blurMaterial.defines.FRAMEBUFFER_PRECISION_HIGH = "1";
+				this.copyMaterial.defines.FRAMEBUFFER_PRECISION_HIGH = "1";
 
 			} else if(renderer !== null && renderer.outputColorSpace === SRGBColorSpace) {
 

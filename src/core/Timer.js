@@ -173,7 +173,7 @@ export class Timer {
 
 		if(this.useFixedDelta) {
 
-			this._delta = this.fixedDelta;
+			this._delta = this._fixedDelta;
 
 		} else {
 

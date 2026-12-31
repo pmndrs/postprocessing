@@ -6,6 +6,7 @@ import {
 	FloatType,
 	LinearFilter,
 	LinearSRGBColorSpace,
+	MathUtils,
 	RGBAFormat,
 	SRGBColorSpace,
 	UnsignedByteType,
@@ -81,6 +82,28 @@ export class LookupTexture extends Data3DTexture {
 	}
 
 	/**
+	 * Copies the given texture.
+	 *
+	 * @param {Data3DTexture} source - A 3D texture.
+	 * @return {LookupTexture} This texture.
+	 */
+
+	copy(source) {
+
+		super.copy(source);
+
+		if(source instanceof LookupTexture) {
+
+			this.domainMin.copy(source.domainMin);
+			this.domainMax.copy(source.domainMax);
+
+		}
+
+		return this;
+
+	}
+
+	/**
 	 * Scales this LUT up to a given target size using tetrahedral interpolation.
 	 *
 	 * @param {Number} size - The target sidelength.
@@ -110,9 +133,11 @@ export class LookupTexture extends Data3DTexture {
 				worker.addEventListener("message", (event) => {
 
 					const lut = new LookupTexture(event.data, size);
-					this.colorSpace = lut.colorSpace;
+					lut.colorSpace = this.colorSpace;
 					lut.type = this.type;
 					lut.name = this.name;
+					lut.domainMin.copy(this.domainMin);
+					lut.domainMax.copy(this.domainMax);
 
 					URL.revokeObjectURL(workerURL);
 					resolve(lut);
@@ -136,7 +161,9 @@ export class LookupTexture extends Data3DTexture {
 	}
 
 	/**
-	 * Applies the given LUT to this one.
+	 * Applies the given LUT to this one using trilinear interpolation.
+	 *
+	 * RGB values are clamped to [0, 1] before sampling.
 	 *
 	 * @param {LookupTexture} lut - A LUT. Must have the same dimensions, type and format as this LUT.
 	 * @return {LookupTexture} This texture.
@@ -166,6 +193,10 @@ export class LookupTexture extends Data3DTexture {
 
 			const data0 = img0.data;
 			const data1 = img1.data;
+
+			// Snapshot the samples if writing the result can change the lookup data.
+			const samples = (data0.buffer === data1.buffer) ? data1.slice() : data1;
+
 			const size = size0;
 			const sizeSq = size ** 2;
 			const s = size - 1;
@@ -173,14 +204,41 @@ export class LookupTexture extends Data3DTexture {
 			for(let i = 0, l = size ** 3; i < l; ++i) {
 
 				const i4 = i * 4;
-				const r = data0[i4 + 0] * s;
-				const g = data0[i4 + 1] * s;
-				const b = data0[i4 + 2] * s;
-				const iRGB = Math.round(r + g * size + b * sizeSq) * 4;
 
-				data0[i4 + 0] = data1[iRGB + 0];
-				data0[i4 + 1] = data1[iRGB + 1];
-				data0[i4 + 2] = data1[iRGB + 2];
+				const x = MathUtils.clamp(data0[i4 + 0], 0.0, 1.0) * s;
+				const y = MathUtils.clamp(data0[i4 + 1], 0.0, 1.0) * s;
+				const z = MathUtils.clamp(data0[i4 + 2], 0.0, 1.0) * s;
+				const x0 = Math.floor(x);
+				const y0 = Math.floor(y);
+				const z0 = Math.floor(z);
+
+				const xWeight = x - x0;
+				const yWeight = y - y0;
+				const zWeight = z - z0;
+				const xOffset = (Math.ceil(x) - x0) * 4;
+				const yOffset = (Math.ceil(y) - y0) * size * 4;
+				const zOffset = (Math.ceil(z) - z0) * sizeSq * 4;
+
+				const corner = (x0 + y0 * size + z0 * sizeSq) * 4;
+
+				for(let channel = 0; channel < 3; ++channel) {
+
+					const i000 = corner + channel;
+					const i010 = i000 + yOffset;
+					const i001 = i000 + zOffset;
+					const i011 = i001 + yOffset;
+
+					const c00 = MathUtils.lerp(samples[i000], samples[i000 + xOffset], xWeight);
+					const c10 = MathUtils.lerp(samples[i010], samples[i010 + xOffset], xWeight);
+					const c01 = MathUtils.lerp(samples[i001], samples[i001 + xOffset], xWeight);
+					const c11 = MathUtils.lerp(samples[i011], samples[i011 + xOffset], xWeight);
+
+					const c0 = MathUtils.lerp(c00, c10, yWeight);
+					const c1 = MathUtils.lerp(c01, c11, yWeight);
+
+					data0[i4 + channel] = MathUtils.lerp(c0, c1, zWeight);
+
+				}
 
 			}
 
@@ -209,7 +267,7 @@ export class LookupTexture extends Data3DTexture {
 
 			for(let i = 0, l = floatData.length; i < l; ++i) {
 
-				uint8Data[i] = floatData[i] * 255 + 0.5;
+				uint8Data[i] = MathUtils.clamp(floatData[i], 0.0, 1.0) * 255 + 0.5;
 
 			}
 
@@ -352,7 +410,7 @@ export class LookupTexture extends Data3DTexture {
 		texture.generateMipmaps = false;
 		texture.needsUpdate = true;
 
-		this.colorSpace = texture.colorSpace;
+		texture.colorSpace = this.colorSpace;
 
 		return texture;
 
@@ -427,7 +485,7 @@ export class LookupTexture extends Data3DTexture {
 		lut.type = texture.type;
 		lut.name = texture.name;
 
-		texture.colorSpace = lut.colorSpace;
+		lut.colorSpace = texture.colorSpace;
 
 		return lut;
 

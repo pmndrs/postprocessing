@@ -10,10 +10,11 @@ import {
 	WebGLRenderTarget
 } from "three";
 
+import { CopyMaterial } from "../materials/CopyMaterial.js";
 import { ClearMaskPass } from "../passes/ClearMaskPass.js";
-import { CopyPass } from "../passes/CopyPass.js";
 import { MaskPass } from "../passes/MaskPass.js";
 import { Pass } from "../passes/Pass.js";
+import { ShaderPass } from "../passes/ShaderPass.js";
 import { getSafeSamples } from "../utils/compatibility/webgl2.js";
 import { Timer } from "./Timer.js"; // TODO Replace with Timer from three, requires r179.
 
@@ -81,11 +82,11 @@ export class EffectComposer {
 		/**
 		 * A copy pass used for copying masked scenes.
 		 *
-		 * @type {CopyPass}
+		 * @type {ShaderPass}
 		 * @private
 		 */
 
-		this.copyPass = new CopyPass();
+		this.copyPass = new ShaderPass(new CopyMaterial());
 
 		/**
 		 * A render target that holds a stable copy of the scene depth.
@@ -235,6 +236,7 @@ export class EffectComposer {
 
 			renderer.autoClear = false;
 			this.setSize(size.width, size.height);
+			this.copyPass.initialize(renderer, alpha, frameBufferType);
 
 			for(const pass of this.passes) {
 

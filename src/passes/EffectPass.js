@@ -459,8 +459,8 @@ export class EffectPass extends Pass {
 
 			}
 
-			// Only request a depth texture if none has been provided yet.
-			this.needsDepthTexture = (this.getDepthTexture() === null);
+			// Only request a depth texture if none has been provided yet. Keep an existing request when recompiling.
+			this.needsDepthTexture = (this.needsDepthTexture || this.getDepthTexture() === null);
 
 		} else {
 

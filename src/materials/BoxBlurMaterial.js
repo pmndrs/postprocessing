@@ -1,6 +1,4 @@
 import { NoBlending, PerspectiveCamera, ShaderMaterial, Uniform, Vector2 } from "three";
-import { orthographicDepthToViewZ } from "../utils/orthographicDepthToViewZ.js";
-import { viewZToOrthographicDepth } from "../utils/viewZToOrthographicDepth.js";
 
 import fragmentShader from "./glsl/convolution.box.frag";
 import vertexShader from "./glsl/convolution.box.vert";
@@ -217,7 +215,7 @@ export class BoxBlurMaterial extends ShaderMaterial {
 
 	set bilateral(value) {
 
-		if(value !== null) {
+		if(value) {
 
 			this.defines.BILATERAL = "1";
 
@@ -239,13 +237,13 @@ export class BoxBlurMaterial extends ShaderMaterial {
 
 	get worldDistanceThreshold() {
 
-		return -orthographicDepthToViewZ(Number(this.defines.DISTANCE_THRESHOLD), this.near, this.far);
+		return Number(this.defines.DISTANCE_THRESHOLD) * (this.far - this.near);
 
 	}
 
 	set worldDistanceThreshold(value) {
 
-		const threshold = viewZToOrthographicDepth(-value, this.near, this.far);
+		const threshold = Math.min(Math.max(value / (this.far - this.near), 0.0), 1.0);
 		this.defines.DISTANCE_THRESHOLD = threshold.toFixed(12);
 		this.needsUpdate = true;
 

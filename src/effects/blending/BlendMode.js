@@ -107,6 +107,7 @@ export class BlendMode extends EventDispatcher {
 		 * A uniform that controls the opacity of this blend mode.
 		 *
 		 * TODO Add opacity accessors for uniform value.
+		 *
 		 * @type {Uniform}
 		 */
 

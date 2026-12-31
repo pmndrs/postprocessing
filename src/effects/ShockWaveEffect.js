@@ -268,7 +268,7 @@ export class ShockWaveEffect extends Effect {
 
 			// Calculate direction vectors.
 			camera.getWorldDirection(v);
-			ab.copy(camera.position).sub(position);
+			camera.getWorldPosition(ab).sub(position);
 
 			// Don't render the effect if the object is behind the camera.
 			uActive.value = (v.angleTo(ab) > HALF_PI);
@@ -276,7 +276,7 @@ export class ShockWaveEffect extends Effect {
 			if(uActive.value) {
 
 				// Scale the effect based on distance to the object.
-				uniforms.get("cameraDistance").value = camera.position.distanceTo(position);
+				uniforms.get("cameraDistance").value = ab.length();
 
 				// Calculate the screen position of the shock wave.
 				v.copy(position).project(camera);

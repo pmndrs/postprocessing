@@ -36,6 +36,7 @@ export class GlitchEffect extends Effect {
 	 * Constructs a new glitch effect.
 	 *
 	 * TODO Change ratio to 0.15.
+	 *
 	 * @param {Object} [options] - The options.
 	 * @param {Vector2} [options.chromaticAberrationOffset] - A chromatic aberration offset. If provided, the glitch effect will influence this offset.
 	 * @param {Vector2} [options.delay] - The minimum and maximum delay between glitch activations in seconds.
@@ -152,6 +153,7 @@ export class GlitchEffect extends Effect {
 		 * This value is currently being treated as a threshold for strong glitches, i.e. it's inverted.
 		 *
 		 * TODO Resolve inversion.
+		 *
 		 * @type {Number}
 		 */
 
