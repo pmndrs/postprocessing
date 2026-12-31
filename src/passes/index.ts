@@ -11,5 +11,6 @@ export * from "./GaussianBlurPass.js";
 export * from "./GeometryPass.js";
 export * from "./LuminancePass.js";
 export * from "./MipmapBlurPass.js";
+export * from "./NormalReconstructionPass.js";
 export * from "./ShaderPass.js";
 export * from "./UIPass.js";
