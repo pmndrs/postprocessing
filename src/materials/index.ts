@@ -14,6 +14,7 @@ export * from "./GaussianBlurMaterial.js";
 export * from "./KawaseBlurMaterial.js";
 export * from "./LuminanceHighPassMaterial.js";
 export * from "./MaskMaterial.js";
+export * from "./NormalReconstructionMaterial.js";
 export * from "./SkyBoxMaterial.js";
 export * from "./SMAAEdgeDetectionMaterial.js";
 export * from "./SMAAWeightsMaterial.js";
