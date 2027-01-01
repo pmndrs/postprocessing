@@ -30,6 +30,8 @@ export class SepiaEffect extends Effect {
 			])
 		});
 
+		this.intensity = intensity;
+
 	}
 
 	/**
