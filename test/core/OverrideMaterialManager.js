@@ -1,5 +1,5 @@
 import test from "ava";
-import { ShaderMaterial, Texture, Uniform } from "three";
+import { Mesh, MeshBasicMaterial, MeshNormalMaterial, Scene, ShaderMaterial, Texture, Uniform } from "three";
 import { OverrideMaterialManager, RenderPass } from "postprocessing";
 
 test("can be instantiated and disposed", t => {
@@ -39,6 +39,40 @@ test("supports shader materials with empty uniforms", t => {
 	t.is(material.uniforms.a.value, null);
 	t.is(material.uniforms.b.value, undefined);
 	t.is(material.uniforms.c.value, texture);
+	object.dispose();
+
+});
+
+test("doesn't replace invisible materials", t => {
+
+	t.plan(4);
+
+	const visibleMesh = new Mesh(undefined, new MeshBasicMaterial());
+	const invisibleMesh = new Mesh(undefined, new MeshBasicMaterial({ visible: false }));
+	const { material: visibleMaterial } = visibleMesh;
+	const { material: invisibleMaterial } = invisibleMesh;
+
+	const scene = new Scene();
+	scene.add(visibleMesh, invisibleMesh);
+
+	const renderer = {
+		shadowMap: {},
+		render() {
+
+			t.true(visibleMesh.material instanceof MeshNormalMaterial);
+			t.is(invisibleMesh.material, invisibleMaterial);
+
+		}
+	};
+
+	const object = new OverrideMaterialManager(new MeshNormalMaterial());
+
+	OverrideMaterialManager.workaroundEnabled = true;
+	object.render(renderer, scene, null);
+	OverrideMaterialManager.workaroundEnabled = false;
+
+	t.is(visibleMesh.material, visibleMaterial);
+	t.is(invisibleMesh.material, invisibleMaterial);
 	object.dispose();
 
 });

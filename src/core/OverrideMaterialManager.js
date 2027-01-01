@@ -165,17 +165,22 @@ export class OverrideMaterialManager {
 
 				this.originalMaterials.set(node, node.material);
 
-				if(node.isSkinnedMesh) {
+				// Keep invisible materials to prevent these meshes from being rendered.
+				if(node.material.visible !== false) {
 
-					node.material = materials[2];
+					if(node.isSkinnedMesh) {
 
-				} else if(node.isInstancedMesh) {
+						node.material = materials[2];
 
-					node.material = materials[1];
+					} else if(node.isInstancedMesh) {
 
-				} else {
+						node.material = materials[1];
 
-					node.material = materials[0];
+					} else {
+
+						node.material = materials[0];
+
+					}
 
 				}
 
