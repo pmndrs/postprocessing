@@ -22,7 +22,7 @@ function prefixSubstrings(prefix, substrings, strings) {
 
 		// Prefix the substring and build a RegExp that searches for the unprefixed version.
 		const prefixed = "$1" + prefix + substring.charAt(0).toUpperCase() + substring.slice(1);
-		const regExp = new RegExp("([^\\.])(\\b" + substring + "\\b)", "g");
+		const regExp = new RegExp("(^|[^\\.])(\\b" + substring + "\\b)", "g");
 
 		for(const entry of strings.entries()) {
 
