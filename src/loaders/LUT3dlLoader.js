@@ -122,13 +122,14 @@ export class LUT3dlLoader extends Loader {
 		}
 
 		const gridLines = result[0].trim().split(/\s+/g).map((n) => Number(n));
-		const gridStep = gridLines[1] - gridLines[0];
 		const size = gridLines.length;
 		const sizeSq = size ** 2;
+		const gridStep = (gridLines[size - 1] - gridLines[0]) / (size - 1);
 
-		for(let i = 1, l = gridLines.length; i < l; ++i) {
+		for(let i = 1; i < size; ++i) {
 
-			if(gridStep !== (gridLines[i] - gridLines[i - 1])) {
+			// The positions are integers and may be rounded, e.g. 0 64 128 [...] 960 1023.
+			if(Math.abs(gridLines[i] - (gridLines[0] + i * gridStep)) >= 1.0) {
 
 				throw new Error("Inconsistent grid size");
 
